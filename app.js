@@ -195,14 +195,14 @@ const srcLbl = t => t.manual ? 'Manually added' : t.est ? 'Calculated estimate' 
 
 
 /* ---------- manual drives, calendar, vehicles ---------- */
-const tviewBar = () => `<div class=row><button data-act=tview data-id=list class="${UI.tview === 'cal' ? '' : 'on'}">List</button><button data-act=tview data-id=cal class="${UI.tview === 'cal' ? 'on' : ''}">Calendar</button><button data-act=adrv>+ Add missing drive</button></div>${UI.adding ? addForm() : ''}`;
+const tviewBar = () => `<div class=row><button data-act=tview data-id=list class="${UI.tview === 'cal' ? '' : 'on'}">List</button><button data-act=tview data-id=cal class="${UI.tview === 'cal' ? 'on' : ''}">Calendar</button><button data-act=adrv>+ Add missing drive</button></div>${UI.newDest && UI.newDest.fromDrive ? newDestForm() : ''}${UI.adding ? addForm() : ''}`;
 function addForm() {
   const d = UI.adding, M = ST.meta, ap = ST.dests.filter(x => x.status === 'approved').sort((x, y) => x.name < y.name ? -1 : 1);
-  if (!ap.length) return '<div class=banner>Approve at least one destination on the Places tab before adding a drive.</div>';
+  if (!ap.length) return '<div class=card><b>No destinations yet.</b><small>Add one first, then enter the drive.</small><div class=row><button class=pri data-act=adrvnew>+ New destination</button><button data-act=adrvcancel>Cancel</button></div></div>';
   const opt = (list, sel) => list.map(([k, l]) => `<option value="${esc(k)}" ${sel === k ? 'selected' : ''}>${esc(l)}</option>`).join('');
   return `<div class=card id=addform><h3>Add a drive that Timeline missed</h3><small>Use this only for real drives the Timeline did not record. It is labeled "Manual" on every report, and you still approve it like any other leg.</small>
  <label>Date<input type=date id=md_date value="${esc(d.date || today())}" max="${today()}"></label>
- <label>Destination<select id=md_dest>${opt(ap.map(x => [x.id, x.name]), d.dest)}</select></label>
+ <label>Destination<select id=md_dest>${opt(ap.map(x => [x.id, x.name]), d.dest)}</select></label><div class=row><button type=button data-act=adrvnew>+ New destination</button></div>
  <label>Direction<select id=md_dir>${opt([['out', 'Outbound: Home to destination'], ['ret', 'Return: destination to Home'], ['chain', 'Between destinations']], d.dir || 'out')}</select></label>
  <label>Starting destination (between-destination drives only)<select id=md_from>${opt(ap.map(x => [x.id, x.name]), d.from)}</select></label>
  <div class=row><label>Miles driven<input type=number step=.01 min=0 id=md_mi value="${esc(d.mi || '')}" placeholder="e.g. 12.4"></label><label>Left at (optional)<input type=time id=md_t0 value="${esc(d.t0 || '')}"></label><label>Arrived (optional)<input type=time id=md_t1 value="${esc(d.t1 || '')}"></label></div>
@@ -297,6 +297,36 @@ async function splitGo() {
   if (dragged && !confirm(dragged + ' visit' + (dragged > 1 ? 's' : '') + ' you did not select ' + (dragged > 1 ? 'are' : 'is') + ' within ' + TMLegs.PIN_M + ' m of the selected ones and would move to "' + name + '" too. The app cannot tell them apart by location. Continue anyway?')) return;
   const r = await saveWithRecalc([{ s: 'dests', put: nd }, aud('dest-split', nd.id, name + ' split from ' + d.name + ' (' + V_.length + ' visits)', null, { from: d.id, visits: V_.length })]);
   UI.split = null; msg('Created "' + name + '" from ' + V_.length + ' visits.' + (r.stats ? ' ' + r.stats.created + ' new legs for review; ' + r.stats.orphaned + ' legs on "' + d.name + '" re-evaluated.' : ''));
+}
+
+
+/* ---------- add a destination by hand ---------- */
+function newDestForm() {
+  const n = UI.newDest;
+  return `<div class=card id=newdest><h3>Add a destination</h3><small>Use this for a place Timeline has not found, or to set one up before you visit. The location can come from your current position, coordinates copied from Google Maps, or an address you look up in Google Maps first. Timeline visits within about 25 m of it will be matched to it.</small>
+ <input id=nm_name placeholder="Name (e.g. customer or site name)" value="${esc(n.name || '')}"><input id=nm_addr placeholder="Address (optional, for your records)" value="${esc(n.address || '')}"><input id=nm_purpose placeholder="Default business purpose (optional)" value="${esc(n.purpose || '')}">
+ ${homeFields(null, 'n')}${homeTools('n')}
+ <div class=row><button class=pri data-act=dnewsave>Add destination</button><button data-act=dnewx>Cancel</button></div></div>`;
+}
+async function saveNewDest() {
+  const g = id => $('#' + id), name = g('nm_name').value.trim(), la = g('nlat').value.trim(), ln = g('nlng').value.trim();
+  const a = la === '' ? NaN : Number(la), b = ln === '' ? NaN : Number(ln);
+  UI.newDest = Object.assign({}, UI.newDest, { name, address: g('nm_addr').value.trim(), purpose: g('nm_purpose').value.trim() });
+  if (!name || name.length > 80) return msg('Enter a name of 1 to 80 characters.', 1);
+  if (ST.dests.some(x => x.status === 'approved' && x.name.toLowerCase() === name.toLowerCase())) return msg('A destination with that name already exists.', 1);
+  if (!Number.isFinite(a) || a < -90 || a > 90) return msg('Latitude must be a number between -90 and 90. Use your current location, paste coordinates, or look the address up in Google Maps.', 1);
+  if (!Number.isFinite(b) || b < -180 || b > 180) return msg('Longitude must be a number between -180 and 180.', 1);
+  const near = ST.dests.find(x => x.status === 'approved' && hav([x.lat, x.lng], [a, b]) < 25);
+  if (near && !confirm('"' + near.name + '" is already within 25 m of this spot, and visits there will match whichever is closer. Add this as a separate destination anyway?')) return;
+  const d = { id: uid('d'), name, address: UI.newDest.address, lat: a, lng: b, placeIds: [], pins: [[a, b]], status: 'approved', approvedAt: new Date().toISOString(), purpose: UI.newDest.purpose, note: 'Added manually', fav: false, manual: true };
+  const fromDrive = UI.newDest.fromDrive;
+  const r = await saveWithRecalc([{ s: 'dests', put: d }, aud('dest-add', d.id, name + ' added manually', null, { lat: a, lng: b })]);
+  UI.newDest = null; if (UI.adding) UI.adding.dest = d.id;
+  msg('Added "' + name + '".' + (r.stats && r.stats.created ? ' ' + r.stats.created + ' Timeline trip legs were found there for review.' : '') + (fromDrive ? ' Continue adding your drive below.' : ''));
+}
+function captureAdd() {
+  const g = id => $('#' + id); if (!UI.adding || !g('md_date')) return;
+  UI.adding = { date: g('md_date').value, dest: g('md_dest') ? g('md_dest').value : '', dir: g('md_dir').value, from: g('md_from').value, mi: g('md_mi').value, t0: g('md_t0').value, t1: g('md_t1').value, veh: g('md_veh').value, purpose: g('md_purpose').value, why: g('md_why').value, pass: g('md_pass').checked };
 }
 
 /* ---------- destinations ---------- */
@@ -471,7 +501,7 @@ function vDest() {
   const S = stats(), C = cands(), vis = {};
   for (const x of ST.exc) for (const s of x.stops) { const d = matchDest(s); if (d) (vis[d.id] = vis[d.id] || []).push(s.date); }
   const ap = ST.dests.filter(d => d.status === 'approved').sort((a, b) => b.fav - a.fav || (vis[b.id] || []).length - (vis[a.id] || []).length);
-  return `<h2>Destinations</h2>${UI.split ? splitPanel() : ''}<p class=dim>Only approved destinations produce reimbursement legs. Timeline exports places by coordinates, so use the verify link to read the name from Google Maps, then type it here.</p>
+  return `<h2>Destinations</h2><div class=row><button data-act=dnew>+ Add destination</button></div>${UI.newDest ? newDestForm() : ''}${UI.split ? splitPanel() : ''}<p class=dim>Only approved destinations produce reimbursement legs. Timeline exports places by coordinates, so use the verify link to read the name from Google Maps, then type it here.</p>
  <h3>Approved (${ap.length})</h3>${ap.map(d => {
     const o = S[d.id + '|out'], r = S[d.id + '|ret'], v = vis[d.id] || [];
     return `<article class=card><div class=row><input data-f=dname data-id="${d.id}" value="${esc(d.name)}"><button data-act=fav data-id="${d.id}" title=Favorite>${d.fav ? '★' : '☆'}</button></div>
@@ -691,11 +721,11 @@ async function restore(file) {
 
 /* ---------- home and settings ---------- */
 /* Tools for choosing home: current location, pasted coordinates, or a Google Maps lookup. Nothing is sent anywhere by the app itself. */
-const homeTools = () => `<div class=row><button type=button data-act=hgeo>Use my current location</button></div><small id=hgeo></small>
- <label>Paste coordinates from Google Maps<input data-f=hpaste placeholder="42.1260592, -75.9484406" autocomplete=off></label>
- <label>Or look up an address in Google Maps<input id=haddr placeholder="123 Main St, City, State" autocomplete=street-address></label><div class=row><button type=button data-act=haddr>Open address in Google Maps</button></div>
+const homeTools = (p = 'h') => `<div class=row><button type=button data-act=hgeo data-p=${p}>Use my current location</button></div><small id=${p}geo></small>
+ <label>Paste coordinates from Google Maps<input data-f=hpaste data-p=${p} placeholder="42.1260592, -75.9484406" autocomplete=off></label>
+ <label>Or look up an address in Google Maps<input id=${p}addr placeholder="123 Main St, City, State" autocomplete=street-address></label><div class=row><button type=button data-act=haddr data-p=${p}>Open address in Google Maps</button></div>
  <small>To get coordinates for an address: open it in Google Maps, press and hold on the spot (or right-click on a computer), and tap the coordinates shown at the top or in the menu to copy them. Then paste them above. The app does not look up addresses itself, so your address is never sent anywhere.</small>`;
-const homeFields = h => `<div class=row><label>Latitude<input id=hlat value="${h ? h.lat : ''}" inputmode=decimal></label><label>Longitude<input id=hlng value="${h ? h.lng : ''}" inputmode=decimal></label></div>`;
+const homeFields = (h, p = 'h') => `<div class=row><label>Latitude<input id=${p}lat value="${h ? h.lat : ''}" inputmode=decimal></label><label>Longitude<input id=${p}lng value="${h ? h.lng : ''}" inputmode=decimal></label></div>`;
 const sumLine = sm => sm ? `${sm.segments} segments: ${sm.visits} visits, ${sm.vehicle} car drives${sm.vehicleQuestionable ? ' (' + sm.vehicleQuestionable + ' questionable)' : ''}, ${sm.otherActivity} other activities and ${sm.pathOnly} GPS-only paths not used${sm.skippedTotal ? '; ' + sm.skippedTotal + ' skipped (' + Object.entries(sm.skipped).map(([k, v]) => k + ' ' + v).join(', ') + ')' : ''}.` : '';
 function vHome() {
   const M = ST.meta, T_ = ST.trips, act = T_.filter(t => ['suggested', 'review'].includes(t.status)), R = ST.reports;
@@ -741,6 +771,7 @@ ${S('3. Export Timeline from your phone (Android)', `<p>Exporting is done from t
 ${S('4. First-time setup in this app', `<ol><li><b>Install the app</b> (optional but recommended). iPhone: Share, then <b>Add to Home Screen</b>. Android/Chrome: menu, then <b>Install app</b>. Desktop Chrome or Edge: the install icon in the address bar.</li><li>Go to <b>Home</b> and import your first Timeline file (section 5). The app detects your home location from the file.</li><li><b>Set or confirm home.</b> If you have not imported yet, the Home tab asks you to set home: tap <b>Use my current location</b> while you are at home (allow location when your browser asks), or paste coordinates copied from Google Maps, or type an address and tap <b>Open address in Google Maps</b> to find it and copy its coordinates. Then tap <b>Save home</b>. After an import, check the detected location (the link opens it in Google Maps) and tap <b>Confirm home</b>. Nothing can be approved until home is confirmed. You can change home later under Settings.</li><li>Open <b>Settings</b> and check the <b>mileage rates</b> (IRS rates are preloaded by date), the rate schedule (IRS or Employer), the mileage basis (actual or shortest recorded) and the decimal places. Add an Employer rate if Springbrook uses its own.</li><li>Optionally enter the email recipient and your own address for CC under <b>Email draft</b>.</li></ol>`)}
 ${S('5. Import a Timeline file', `<ol><li>Go to <b>Home</b>, tap <b>Choose Timeline.json</b> and pick the exported file.</li><li>A progress box appears. You can tap <b>Cancel import</b> at any time; nothing is saved unless the import finishes.</li><li>When it finishes you will see a summary: new outings, outings updated with more complete data, outings already on file, and conflicts to review. Skipped or invalid records are counted in the <b>Import history</b> on Home.</li></ol><p><b>Importing more than once is safe.</b> Re-importing the same file adds nothing, and importing overlapping date ranges merges them without duplicates. If a newer export disagrees with data you already approved, the app keeps your approved data and shows a conflict you can resolve.</p><p><b>If you get an error</b> saying the file is truncated or incomplete, the download did not finish: export it again. A message about an older format means you need the on-device export from the phone app.</p>`)}
 ${S('6. Approve destinations (Places tab)', `<p>Timeline lists places by coordinates, not names, and the app never sends them to Google, so you name them yourself.</p><ol><li>Open <b>Places</b>. Under <b>Places found in your Timeline</b> the most visited places are listed first.</li><li>Tap <b>Verify on Google Maps</b> to see the place and read its name.</li><li>Type the customer name, optionally a default business purpose, and tap <b>Approve destination</b>. Tap <b>Not a destination</b> for places like gas stations or your own workplace.</li><li>Approving a destination creates its trip legs for review. You can later rename it, add an address or notes, fix its coordinates, mark favorites, merge duplicates, or remove approval.</li></ol>`)}
+${S('6b. Add a destination by hand', `<p>If a place was never found in your Timeline, or you want it set up ahead of time, add it yourself: on <b>Places</b> tap <b>+ Add destination</b> (or tap <b>+ New destination</b> while adding a missing drive). Enter a name, then set the location with <b>Use my current location</b> (while you are there), coordinates pasted from Google Maps, or an address looked up in Google Maps. Optional: an address and a default business purpose for your records.</p><p>The new destination is approved right away. Any Timeline visits within about 25 m of it are matched to it and their legs appear under Trips for review. Drives for it that Timeline missed can be added with <b>+ Add missing drive</b>.</p>`)}
 ${S('6a. Two places close together', `<p>If you visited a place near an approved destination that is not the same place, split it out so it gets its own name and its own legs.</p><ol><li>On a leg under <b>Trips</b>, tap <b>Different place?</b> (or on <b>Places</b>, open the destination and tap <b>Split visits…</b>).</li><li>Tick the visits that were really the other place. The list shows each visit's date and how far it was from the saved spot; use the map link to check.</li><li>Type the new name and tap <b>Create new destination</b>.</li></ol><p>The app then re-sorts every visit, so each goes to the nearest destination. Legs already made for the moved visits are re-evaluated: unapproved ones disappear and approved ones are reopened for review. Finalized reports never change. Future imports keep sending those visits to the new destination. To undo, use <b>Merge into…</b> on the new destination. If places are still being grouped together, lower <b>Destination match distance</b> in Settings.</p>`)}
 ${S('7. Review trips (Trips tab)', `<p>Each trip is split into <b>legs</b>, and each leg shows its route (for example <i>Home → Acme</i>, <i>Acme → Home</i>).</p><ul><li><b>Outbound</b>: home to the first approved destination. <b>Return</b>: the last approved destination to home. <b>Between destinations</b>: one approved destination to the next. Between-destination legs are <u>never</u> counted unless you tick the box saying the trip started at the previous destination.</li><li><b>Evidence</b> (tap to expand) shows the drives that make up the leg.</li><li>Confidence is <b>high</b>, <b>medium</b> or <b>low</b>. Low-confidence legs ask you to confirm before approving.</li><li>A <b>tentative</b> leg means the Timeline has no matching drive (for example the customer rode with another driver, or the phone missed it). Tick <b>I confirm this leg actually happened</b> only if it did.</li></ul><p><b>To approve a leg:</b> tick <b>The eligible Springbrook customer was a passenger</b>, check or correct <b>Verified miles</b> if needed, add a <b>Business purpose</b> and comments, then tap <b>Approve</b>. Use <b>Exclude</b> for trips that do not qualify. Each outbound and each return leg is approved separately.</p><p><b>Other controls:</b> <b>Reported miles (adjust)</b> overrides the miles that go on the report while keeping the actual miles on record. <b>Estimate: use outbound miles</b> is available on return legs when no drive was recorded; it is labeled as an estimate. A <b>Detour reason</b> is requested when a trip is much longer than your shortest recorded route to the same place.</p><p><b>Filters</b> across the top: To review, Missing leg, Need passenger, Conflicts, Confirmed, Excluded, Reported, Manually verified, All. <b>Bulk</b> buttons set a purpose, exclude, or approve many legs at once; bulk approval only applies to high-confidence legs with passenger already confirmed and no warnings.</p><p><b>Conflicts:</b> an orange box means newer Timeline data differs from what you have. Choose <b>Use newer data</b> or <b>Keep existing</b>, or <b>Use Timeline value / Keep my approved value</b> for a changed mileage.</p>`)}
 ${S('7a. Add a drive Timeline missed (manual drive)', `<p>If Timeline did not record a real drive, add it yourself so it can still be reviewed and reported.</p><ol><li>On <b>Trips</b>, tap <b>+ Add missing drive</b> (or open the Calendar, tap a day, and use <b>Add missing drive on this day</b>).</li><li>Choose the <b>date</b>, the <b>approved destination</b> and the <b>direction</b>: Outbound (Home to destination), Return (destination to Home), or Between destinations (also pick the starting destination).</li><li>Enter the <b>miles driven</b>. Get this from Google Maps (the route you actually drove) or your odometer, not a guess. Times are optional.</li><li>Pick the <b>vehicle</b>, add the <b>business purpose</b>, and explain <b>why Timeline missed it</b> (required, and saved in the audit history).</li><li>Tap <b>Add drive</b>. It appears as a <b>Manual</b> leg under To review. Approve it like any other leg; the passenger confirmation still applies.</li></ol><p>Manual drives are labeled "Manually added" in the Mileage source column of reports, are never overwritten or removed by a later Timeline import, and can be deleted until they are in a finalized report. If a leg for the same date and destination already exists, the app asks you to confirm so you do not enter a drive twice.</p>`)}
@@ -782,18 +813,21 @@ const A = {
     if (!confirm('Remove "' + v.name + '"? ' + aff.length + ' legs will move to the default vehicle.' + (rep ? ' ' + rep + ' are already in finalized reports; those reports keep the vehicle name they were created with.' : ''))) return;
     await save([{ s: 'meta', put: Object.assign({}, M, { vehicles: M.vehicles.filter(x => x.id !== v.id) }) }, ...aff.map(t => ({ s: 'trips', put: Object.assign({}, t, { vehicle: null }) })), aud('vehicle-remove', v.id, v.name)]); render();
   },
-  hgeo: () => {
-    const out = $('#hgeo'), say = t => { if (out) out.textContent = t; };
+  hgeo: b => {
+    const p = b.dataset.p || 'h', out = $('#' + p + 'geo'), say = t => { if (out) out.textContent = t; };
     if (!navigator.geolocation) return say('This browser cannot get your location. Paste coordinates instead.');
     say('Getting your location…');
-    navigator.geolocation.getCurrentPosition(p => {
-      const la = p.coords.latitude, ln = p.coords.longitude;
+    navigator.geolocation.getCurrentPosition(pos => {
+      const la = pos.coords.latitude, ln = pos.coords.longitude;
       if (!validCoord(la, ln)) return say('The location returned was not valid. Try again or paste coordinates.');
-      $('#hlat').value = rnd(la, 6); $('#hlng').value = rnd(ln, 6);
-      say('Location found (accuracy about ' + Math.round(p.coords.accuracy) + ' m). Make sure you are at home, then tap Save home.' + (p.coords.accuracy > 100 ? ' The accuracy is low: move outside or retry for a better fix.' : ''));
-    }, e => say(e.code === 1 ? 'Location permission was denied. Allow location for this site in your browser settings, or paste coordinates instead.' : e.code === 3 ? 'Timed out getting your location. Try again or paste coordinates.' : 'Your location is not available right now. Paste coordinates instead.'), { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 });
+      $('#' + p + 'lat').value = rnd(la, 6); $('#' + p + 'lng').value = rnd(ln, 6);
+      say('Location found (accuracy about ' + Math.round(pos.coords.accuracy) + ' m). ' + (p === 'h' ? 'Make sure you are at home, then tap Save home.' : 'Make sure you are at the place, then save.') + (pos.coords.accuracy > 100 ? ' The accuracy is low: move outside or retry for a better fix.' : ''));
+    }, er => say(er.code === 1 ? 'Location permission was denied. Allow location for this site in your browser settings, or paste coordinates instead.' : er.code === 3 ? 'Timed out getting your location. Try again or paste coordinates.' : 'Your location is not available right now. Paste coordinates instead.'), { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 });
   },
-  haddr: () => { const q = $('#haddr').value.trim(); if (!q) return msg('Type an address first.', 1); window.open('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q), '_blank', 'noopener'); },
+  haddr: b => { const q = $('#' + (b.dataset.p || 'h') + 'addr').value.trim(); if (!q) return msg('Type an address first.', 1); window.open('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q), '_blank', 'noopener'); },
+  dnew: () => { UI.newDest = UI.newDest || {}; render(); setTimeout(() => { const f = $('#newdest'); if (f) f.scrollIntoView({ block: 'start' }); }, 50); },
+  dnewx: () => { UI.newDest = null; render(); }, dnewsave: saveNewDest,
+  adrvnew: () => { captureAdd(); UI.newDest = { fromDrive: true }; render(); setTimeout(() => { const f = $('#newdest'); if (f) f.scrollIntoView({ block: 'start' }); }, 50); },
   rst1: async () => {
     const keepT = ST.trips.filter(t => t.status === 'reported' || ST.reports.some(r => r.rows.some(w => w.tripId === t.id))), keepX = new Set(keepT.map(t => t.x));
     const dropT = ST.trips.filter(t => !keepT.includes(t)), dropX = ST.exc.filter(x => !keepX.has(x.id));
@@ -858,7 +892,7 @@ const H = {
   dname: async e => { if (!e.value.trim()) { msg('A destination needs a name.', 1); return; } await edit(D(e.dataset.id), 'dests', 'name', e.value.trim(), 'destination name'); render(); },
   daddr: e => edit(D(e.dataset.id), 'dests', 'address', e.value.trim(), 'address'), dpurpose: e => edit(D(e.dataset.id), 'dests', 'purpose', e.value.trim(), 'default purpose'), dnote: e => edit(D(e.dataset.id), 'dests', 'note', e.value.trim(), 'notes'),
   dmerge: e => dmerge(e.dataset.id, e.value), dlat: dcoord, dlng: dcoord,
-  hpaste: e => { const c = ll(e.value); if (!c) { msg('Could not read those coordinates. Paste them as "latitude, longitude", for example 42.126059, -75.948441.', 1); return; } $('#hlat').value = c[0]; $('#hlng').value = c[1]; e.value = ''; const o = $('#hgeo'); if (o) o.textContent = 'Coordinates entered. Tap Save home.'; },
+  hpaste: e => { const p = e.dataset.p || 'h', c = ll(e.value); if (!c) { msg('Could not read those coordinates. Paste them as "latitude, longitude", for example 42.126059, -75.948441.', 1); return; } $('#' + p + 'lat').value = c[0]; $('#' + p + 'lng').value = c[1]; e.value = ''; const o = $('#' + p + 'geo'); if (o) o.textContent = 'Coordinates entered. Review them, then save.'; },
   splitsel: e => { const s = new Set(UI.split.sel); e.checked ? s.add(e.dataset.id) : s.delete(e.dataset.id); UI.split.sel = [...s]; },
   tveh: TF('vehicle', e => e.value || null, 'vehicle'),
   vname: async e => { const n = e.value.trim(); if (!n || n.length > 60 || ST.meta.vehicles.some(v => v.id !== e.dataset.id && v.name.toLowerCase() === n.toLowerCase())) { msg('Vehicle names must be 1 to 60 characters and unique.', 1); return; } await setMeta({ vehicles: ST.meta.vehicles.map(v => v.id === e.dataset.id ? { ...v, name: n } : v) }, 'vehicle renamed'); render(); },
