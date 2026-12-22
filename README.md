@@ -24,7 +24,7 @@ Optional, not needed for the app to run: `REMEDIATION.md` (how each review item 
 1. Upload the 10 files above to the root of the `sb-timeline-mileage` repository, replacing the old ones.
 2. Settings, Pages, Deploy from a branch, `main`, `/ (root)`.
 3. Open https://jimperry-panda2770.github.io/sb-timeline-mileage/ and install it.
-4. **Every time you change any file, change the cache name in `sw.js`** (currently `timeline-mileage-v15`, for example to `v16`). Installed copies keep serving the old files until the name changes. After updating, close the app completely and open it again; it may take a second restart to pick up the new version.
+4. **Updating:** the app now loads the newest files whenever you are online (network first, with the saved copy used offline), so new versions arrive on the next open, and a bar offers a reload if an update appears while the app is open. Still bump the version on each release so installed copies refresh their offline copy and detect the update: run `node tests/bump.js 17` (currently v16), which changes the cache name in `sw.js` and the `APP_VERSION` line in `app.js` together. `node tests/run.js` fails if they ever disagree.
 
 **Upgrading existing data:** the first launch of a new version upgrades your saved data in place without deleting anything, recalculates legs, and keeps your approvals. Anything that now differs from Timeline is flagged for review. Download a backup (Settings) before updating anyway.
 
@@ -53,3 +53,6 @@ Everything is stored in this browser on this device. Clearing browser data or lo
 
 ## Tests (optional)
 `node tests/run.js` runs the unit tests with no installs. The browser tests in `tests/` need Playwright and the sample Timeline files.
+
+## Status
+Version 16. Opening a generated Excel report in Microsoft Excel and installing and updating the app on a real phone have both been tested by the owner and work. Added in this version: network-first updates with an update bar, backup reminders with share-sheet saving, bulk passenger confirmation, a one-time prompt to tighten place matching, reminders (in the app and as a repeating calendar file), charts, and accessibility labels.
