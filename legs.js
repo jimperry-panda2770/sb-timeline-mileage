@@ -49,6 +49,25 @@
 
   /* ---------- legs ---------- */
   const ROLE = { out: 'Outbound', ret: 'Return', chain: 'Between destinations' };
+  /* Which destination does a visit belong to? Distinct nearby places must not be absorbed into each other:
+     1. a destination with a user-pinned location within PIN_M of the visit wins outright;
+     2. otherwise a destination that has the visit's Google place id wins over distance-only matches;
+     3. otherwise the nearest destination within matchM. Among equal kinds the nearest wins (never "first in the list"). */
+  const PIN_M = 25;
+  function matchBest(dests, s, matchM) {
+    let best = null, bs = Infinity;
+    for (const d of dests) {
+      if (d.status === 'merged') continue;
+      let dist = hav([d.lat, d.lng], s.pos), dp = Infinity;
+      for (const p of d.pins || []) { const q = hav(p, s.pos); if (q < dp) dp = q; }
+      dist = Math.min(dist, dp);
+      const pin = dp <= PIN_M, exact = !!(s.pid && (d.placeIds || []).includes(s.pid));
+      if (!(pin || exact || dist <= matchM)) continue;
+      const score = (pin ? 0 : exact ? 1000 : 2000) + dist;
+      if (score < bs) { bs = score; best = d; }
+    }
+    return best;
+  }
   function deriveLegs(x, home, destAt, o) {
     o = o || {};
     const gapMin = o.legGapMin != null ? o.legGapMin : 90;
@@ -138,12 +157,7 @@
     const home = meta.home && validCoord(meta.home.lat, meta.home.lng) ? [meta.home.lat, meta.home.lng] : null;
     if (!home) return { error: 'Home location is not set or is invalid. Confirm it in Settings.' };
     const approved = dests.filter(d => d.status === 'approved');
-    const destAt = s => {
-      for (const d of approved) {
-        if ((s.pid && d.placeIds.includes(s.pid)) || hav([d.lat, d.lng], s.pos) <= meta.matchM) return d;
-      }
-      return null;
-    };
+    const destAt = s => matchBest(approved, s, meta.matchM);
     const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     const byKey = new Map(trips.map(t => [t.key, t]));
     const puts = new Map(), audits = [], seen = new Set();
@@ -314,6 +328,6 @@
   }
   function keepExisting(old) { return Object.assign({}, old, { conflict: null, alts: [] }); }
 
-  const api = { segmentsOf, deriveLegs, planLegs, planMerge, adoptAlt, keepExisting, sameStop, sameOuting, span, covers, equivalent, sumMi, miTol, ROLE, MI };
+  const api = { matchBest, PIN_M, segmentsOf, deriveLegs, planLegs, planMerge, adoptAlt, keepExisting, sameStop, sameOuting, span, covers, equivalent, sumMi, miTol, ROLE, MI };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.TMLegs = api;
 })(typeof self !== 'undefined' ? self : globalThis);
