@@ -13,6 +13,7 @@ const usd = n => n == null ? '—' : '$' + (+n).toFixed(2);
 const V = TMValid, { planLegs, planMerge, adoptAlt, keepExisting, ROLE } = TMLegs;
 const CFG = Object.assign({ idleMs: 60000, totalMs: 900000 }, self.TM_CONFIG || {});
 const LIVE = ['imports', 'dests', 'exc', 'trips', 'reports'];
+const APP_VERSION = '16';
 const DB_NAME = 'timeline-mileage-db', DB_VERSION = 4; // v3 was the previously deployed build (trips without leg keys)
 
 const COLS = [['dest', 'Destination', 1], ['date', 'Visit date', 1], ['miles', 'Distance (reported miles)', 1], ['dir', 'Travel direction'], ['arrive', 'Arrival time'], ['depart', 'Departure time'], ['purpose', 'Business purpose'], ['rate', 'Rate per mile'], ['amt', 'Estimated reimbursement'], ['map', 'Google Maps link'], ['actual', 'Actual miles'], ['src', 'Mileage source'], ['short', 'Shortest recorded miles'], ['detour', 'Detour miles'], ['dwhy', 'Detour reason'], ['comment', 'Comments'], ['pass', 'Passenger confirmed'], ['conf', 'Match confidence'], ['vehicle', 'Vehicle']];
@@ -21,7 +22,7 @@ const DW = ['Construction', 'Road closure', 'Traffic restrictions', 'Weather', '
 const STL = { suggested: 'Suggested', review: 'Requires review', confirmed: 'Confirmed', excluded: 'Excluded', reported: 'Reported' };
 const DEF = () => ({
   id: 'settings', schema: V.SCHEMA, needsRebuild: false, home: null, homeOk: false, basis: 'actual', rateType: 'IRS', dec: 1, detourPct: 15, anomalyPct: 20,
-  clusterM: 100, matchM: 150, legGapMin: 90, vehicles: [{ id: 'v1', name: 'My vehicle' }], defaultVehicle: 'v1', email: '', cc: '', lastBackup: null, templates: {},
+  clusterM: 100, matchM: 100, legGapMin: 90, remind: { report: 'monthly', imp: 'monthly', backup: 14, snooze: {} }, tightenAsked: false, vehicles: [{ id: 'v1', name: 'My vehicle' }], defaultVehicle: 'v1', email: '', cc: '', lastBackup: null, templates: {},
   rates: [['2024-01-01', .67, 'IRS Notice 2024-08'], ['2025-01-01', .70, 'IRS IR-2024-312'], ['2026-01-01', .725, 'IRS Notice 2026-10'], ['2026-07-01', .76, 'IRS IR-2026-29, mid-year increase']].map(r => ({ from: r[0], rate: r[1], type: 'IRS', note: r[2] }))
 });
 
@@ -134,6 +135,7 @@ async function editMany(o, store, patch, desc) {
   await save([{ s: store, put: Object.assign({}, o, patch) }, aud('edit', o.id, desc, before, after)]);
 }
 const edit = (o, store, f, v, desc) => editMany(o, store, { [f]: v }, desc || f);
+const setRem = async patch => { await save([{ s: 'meta', put: Object.assign({}, ST.meta, { remind: Object.assign({}, RMD(), patch) }) }]); render(); };
 const setMeta = (patch, desc) => editMany(ST.meta, 'meta', patch, desc || Object.keys(patch).join(', '));
 function viewAfter(ops) {
   const v = { exc: ST.exc.slice(), dests: ST.dests.slice(), trips: ST.trips.slice(), meta: Object.assign({}, ST.meta) };
@@ -250,7 +252,7 @@ function vCal() {
     const cls = L.some(t => t.conflict || oConf(t)) ? 'cf' : L.some(t => ['suggested', 'review'].includes(t.status)) ? 'rv' : L.some(t => t.status === 'confirmed') ? 'ok' : L.length ? 'rp' : '';
     if (L.length) { legs += L.length; for (const t of L) if (['confirmed', 'reported'].includes(t.status)) { const c = calc(t, S); mm += c.miles || 0; est += c.amt || 0; } }
     const nd = !L.length && ds <= today() && !covered(ds);
-    cells += `<button class="cd ${cls} ${nd ? 'nd' : ''} ${UI.day === ds ? 'sel' : ''}" data-act=cday data-id="${ds}" aria-label="${fd(ds)}: ${L.length} legs"><b>${day}</b>${L.length ? `<small>${L.length} leg${L.length > 1 ? 's' : ''}</small><small>${mi(m)} mi</small>` : ''}</button>`;
+    cells += `<button class="cd ${cls} ${nd ? 'nd' : ''} ${UI.day === ds ? 'sel' : ''}" data-act=cday data-id="${ds}" aria-label="${fd(ds)}: ${L.length} legs${nd ? ", no Timeline data imported" : ""}"><b>${day}</b>${L.length ? `<small>${L.length} leg${L.length > 1 ? 's' : ''}</small><small>${mi(m)} mi</small>` : ''}</button>`;
   }
   const dl = UI.day && UI.day.startsWith(ym) ? by[UI.day] || [] : null;
   return `<h2>Trip review</h2>${tviewBar()}<div class=row><button data-act=cmon data-id=-1>‹ Prev</button><b style="flex:1;text-align:center">${MON[Mo - 1]} ${Y}</b><button data-act=cmon data-id=0>Today</button><button data-act=cmon data-id=1>Next ›</button></div>
@@ -496,12 +498,19 @@ function vTrips() {
   const list = all.filter(t => FL[F](t) && (!q || (D(t.dest).name + t.date).toLowerCase().includes(q)));
   const tabs = Object.keys(FL).map(k => `<button data-act=filt data-id=${k} class="${F === k ? 'on' : ''}">${FLAB[k] || k} ${all.filter(FL[k]).length}</button>`).join('');
   return `<h2>Trip review</h2>${tviewBar()}<div class=tabs>${tabs}</div><input type=search data-f=q placeholder="Search destination or date" value="${esc(UI.q)}">
- ${list.length ? `<div class=row><button data-act=bpur>Set purpose on ${list.length} shown</button><button data-act=bexc>Exclude shown</button><button data-act=bapp>Approve eligible shown</button></div>` : ''}
+ ${list.length ? `<div class=row><button data-act=bpur>Set purpose on ${list.length} shown</button><button data-act=bexc>Exclude shown</button><button data-act=bpass>Confirm passenger on shown</button><button data-act=bapp>Approve eligible shown</button></div>` : ''}
  ${list.slice(0, UI.lim).map(t => legCard(t, S)).join('') || '<p class=dim>Nothing here. Import a Timeline file and approve destinations first.</p>'}${list.length > UI.lim ? `<button data-act=more>Show more (${list.length - UI.lim})</button>` : ''}`;
 }
 async function bulk(kind) {
   const L = shown().filter(t => t.status !== 'reported'), S = stats();
   if (kind === 'pur') { const p = prompt('Business purpose for ' + L.length + ' shown legs:'); if (!p) return; await save(L.flatMap(t => [{ s: 'trips', put: Object.assign({}, t, { purpose: p }) }, aud('bulk-purpose', t.id, 'purpose', t.purpose, p)])); return msg('Purpose set on ' + L.length + ' legs.'); }
+  if (kind === 'pass') {
+    const P = L.filter(t => ['suggested', 'review'].includes(t.status) && !t.pass);
+    if (!P.length) return msg('Every shown leg that can be changed already has the passenger confirmed.', 1);
+    if (!confirm('Confirm that an eligible Springbrook customer was a passenger on ALL ' + P.length + ' legs listed under the current filter and search? Only do this if that is true for every one. You can still untick any leg afterwards, and each leg still needs its own Approve.')) return;
+    await save(P.flatMap(t => [{ s: 'trips', put: Object.assign({}, t, { pass: true }) }, aud('bulk-passenger', t.id, 'passenger confirmed in bulk', false, true)]));
+    return msg('Passenger confirmed on ' + P.length + ' legs. Review and approve them next.');
+  }
   if (kind === 'exc') { if (!confirm('Exclude ' + L.length + ' shown legs from reimbursement?')) return; await save(L.flatMap(t => [{ s: 'trips', put: Object.assign({}, t, { status: 'excluded' }) }, aud('bulk-exclude', t.id, 'excluded', t.status, 'excluded')])); return msg(L.length + ' legs excluded.'); }
   const E = L.filter(t => ['suggested', 'review'].includes(t.status) && t.conf === 'high' && t.pass && !t.tentative && !t.conflict && !oConf(t) && t.dir !== 'chain' && ST.meta.homeOk && calc(t, S).act != null && !calc(t, S).flags.length);
   if (!E.length) return msg('No shown legs are eligible: bulk approval needs high confidence, confirmed passenger, verified mileage and no warnings.', 1);
@@ -703,7 +712,17 @@ function dl(name, c, type) { const a = document.createElement('a'); a.href = URL
 /* ---------- backup and restore (P1-4) ---------- */
 const b64 = a => { let s = ''; const u = new Uint8Array(a); for (let i = 0; i < u.length; i += 8192) s += String.fromCharCode(...u.subarray(i, i + 8192)); return btoa(s); }, ub = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 async function ckey(pw, salt) { const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']); return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: 250000, hash: 'SHA-256' }, k, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']); }
-async function backup(encr, label) {
+/* Phones can hand the file to Drive, Files, email and so on through the share sheet; elsewhere it downloads. */
+async function shareOrSave(name, txt, share) {
+  if (share) {
+    try {
+      const f = new File([txt], name, { type: 'application/json' });
+      if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: 'Timeline Mileage backup' }); return 'shared'; }
+    } catch (e) { if (e && e.name === 'AbortError') return 'cancel'; }
+  }
+  dl(name, txt, 'application/json'); return 'saved';
+}
+async function backup(encr, label, share) {
   const o = { app: 'timeline-mileage', v: V.SCHEMA, at: new Date().toISOString() };
   for (const n of V.STORES) o[n] = await DB.all(n);
   let txt = JSON.stringify(o), nm = 'timeline-mileage-' + (label || 'backup') + '-' + today();
@@ -712,8 +731,9 @@ async function backup(encr, label) {
     const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
     txt = JSON.stringify({ app: 'timeline-mileage', enc: 1, salt: b64(salt), iv: b64(iv), data: b64(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await ckey(pw, salt), new TextEncoder().encode(txt))) }); nm += '-encrypted';
   }
-  dl(nm + '.json', txt, 'application/json');
-  if (!label) { await save([{ s: 'meta', put: Object.assign({}, ST.meta, { lastBackup: o.at }) }, aud('backup', '', encr ? 'encrypted' : 'plain')]); msg('Backup downloaded. Keep it somewhere outside this browser.'); }
+  if (label) dl(nm + '.json', txt, 'application/json');
+  else if (await shareOrSave(nm + '.json', txt, share) === 'cancel') return msg('Backup cancelled. Nothing was saved, so your last-backup date did not change.', 1);
+  if (!label) { await save([{ s: 'meta', put: Object.assign({}, ST.meta, { lastBackup: o.at }) }, aud('backup', '', encr ? 'encrypted' : 'plain')]); msg(share ? 'Backup saved. Keep it somewhere outside this browser.' : 'Backup downloaded. Keep it somewhere outside this browser.'); }
 }
 async function restore(file) {
   let o;
@@ -735,6 +755,120 @@ async function restore(file) {
   msg('Backup restored.');
 }
 
+
+/* ---------- reminders (in-app, plus a calendar file for real phone alerts) ---------- */
+const RMD = () => Object.assign({ report: 'monthly', imp: 'monthly', backup: 14, snooze: {} }, ST.meta.remind || {});
+const addDays = (d, n) => new Date(Date.parse(d + 'T12:00:00Z') + n * 864e5).toISOString().slice(0, 10);
+function periodEnd(freq, t = today()) { /* last day of the most recent fully finished month or quarter */
+  const y = +t.slice(0, 4), m = +t.slice(5, 7), first = freq === 'quarterly' ? Math.floor((m - 1) / 3) * 3 + 1 : m;
+  return new Date(Date.UTC(y, first - 1, 0)).toISOString().slice(0, 10);
+}
+function remDue() {
+  const R = RMD(), M = ST.meta, t0 = today(), sn = R.snooze || {}, out = [];
+  const add = (k, text, view, x, label, act) => { if (!(sn[k] && sn[k] > t0)) out.push({ k, text, view, x, label, act }); };
+  const age = M.lastBackup ? Math.floor((Date.now() - Date.parse(M.lastBackup)) / 864e5) : null, hasData = ST.trips.length || ST.dests.length || ST.imports.length;
+  if (R.backup && hasData && (age === null || age >= R.backup)) add('backup', age === null ? 'You have not backed up yet. Your data lives only in this browser, so one lost or reset phone would erase it.' : 'Your last backup was ' + age + ' days ago.', 'settings', '', 'Back up now', 'bknow');
+  if (R.report && R.report !== 'off') {
+    const end = periodEnd(R.report), L = ST.trips.filter(t => ['suggested', 'review', 'confirmed'].includes(t.status) && t.date <= end), ok = L.filter(t => t.status === 'confirmed').length;
+    if (L.length) add('report', L.length + ' legs through ' + fd(end) + ' are not in a report yet (' + ok + ' approved, ' + (L.length - ok) + ' still to review). Time to review and create your ' + (R.report === 'quarterly' ? 'quarterly' : 'monthly') + ' report.', ok === L.length ? 'reports' : 'trips', ok === L.length ? '' : 'todo', ok === L.length ? 'Create report' : 'Review trips');
+  }
+  if (R.imp && R.imp !== 'off') {
+    const ends = ST.imports.filter(i => i.status === 'complete' && i.range && i.range[1]).map(i => i.range[1]).sort(), last = ends[ends.length - 1];
+    if (last) { const days = Math.floor((Date.parse(t0 + 'T12:00:00Z') - Date.parse(last + 'T12:00:00Z')) / 864e5); if (days > (R.imp === 'quarterly' ? 90 : 30)) add('imp', 'Your latest Timeline import ends ' + fd(last) + ' (' + days + ' days ago). Export a fresh Timeline file from Google Maps and import it so no trips are missed.', 'help', '', 'See the steps'); }
+  }
+  const unpaid = ST.reports.filter(r => r.submitted && !r.paid && Date.parse(r.created) < Date.now() - 30 * 864e5).length;
+  if (unpaid) add('paid', unpaid + (unpaid === 1 ? ' report was' : ' reports were') + ' created over 30 days ago, submitted, and still marked unpaid. Check on the payment.', 'reports', '', 'Open reports');
+  return out;
+}
+const remCard = () => { const D_ = remDue(); return D_.length ? `<div class=card role=region aria-label="Reminders"><h3>Reminders</h3>${D_.map(r => `<div class=rem><span>${esc(r.text)}</span><div class=row>${r.act ? `<button class=pri data-act=${r.act}>${esc(r.label)}</button>` : `<button class=pri data-act=go data-id=${r.view} data-x="${r.x || ''}">${esc(r.label || 'Open')}</button>`}<button data-act=snz data-id=${r.k}>Remind me in 7 days</button></div></div>`).join('')}</div>` : ''; };
+const ical = s => String(s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
+const fold = l => { const b = []; let cur = l; while (cur.length > 70) { b.push(cur.slice(0, 70)); cur = ' ' + cur.slice(70); } b.push(cur); return b.join('\r\n'); };
+function icsText(freq, day, time) {
+  const t = today(), [y, m, d0] = t.split('-').map(Number), [hh, mm] = time.split(':').map(Number), p2 = n => String(n).padStart(2, '0');
+  let yy = y, mo = m; if (d0 > day) { mo++; if (mo > 12) { mo = 1; yy++; } }
+  const ds = yy + p2(mo) + p2(day) + 'T' + p2(hh) + p2(mm) + '00', end = yy + p2(mo) + p2(day) + 'T' + p2(hh) + p2((mm + 15) % 60) + '00', e2 = (hh * 60 + mm + 15) >= 1440 ? ds : end;
+  const stamp = new Date().toISOString().replace(/[-:]|\.\d+/g, ''), what = 'Timeline Mileage: export your Timeline from Google Maps, import it, review trips and create the mileage report.', url = location.href.split('#')[0];
+  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Timeline Mileage//Reminder//EN', 'CALSCALE:GREGORIAN', 'BEGIN:VEVENT', 'UID:timeline-mileage-' + stamp + '@local', 'DTSTAMP:' + stamp, 'DTSTART:' + ds, 'DTEND:' + e2,
+    'RRULE:FREQ=MONTHLY;INTERVAL=' + (freq === 'quarterly' ? 3 : 1) + ';BYMONTHDAY=' + day, 'SUMMARY:' + ical('Timeline Mileage: time for your mileage report'), 'DESCRIPTION:' + ical(what + '\n' + url), 'URL:' + url,
+    'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + ical('Time for your mileage report'), 'TRIGGER:PT0S', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].map(fold).join('\r\n') + '\r\n';
+}
+const remSettings = () => { const R = RMD(), o = (v, l, c) => `<option value="${v}" ${String(c) === String(v) ? 'selected' : ''}>${l}</option>`;
+  return `<div class=card><h3>Reminders</h3><small>Reminders appear at the top of Home whenever you open the app. An app on its own cannot wake your phone, so for alerts that arrive even when the app is closed, add the repeating calendar reminder below.</small>
+ <label>Remind me to create a report<select data-f=remrep>${o('monthly', 'Every month', R.report)}${o('quarterly', 'Every quarter', R.report)}${o('off', 'Never', R.report)}</select></label>
+ <label>Remind me to import a new Timeline<select data-f=remimp>${o('monthly', 'When the last import is over 30 days old', R.imp)}${o('quarterly', 'When the last import is over 90 days old', R.imp)}${o('off', 'Never', R.imp)}</select></label>
+ <label>Remind me to back up<select data-f=rembak>${o(7, 'After 7 days', R.backup)}${o(14, 'After 14 days', R.backup)}${o(30, 'After 30 days', R.backup)}${o(0, 'Never', R.backup)}</select></label>
+ <h3>Phone calendar reminder</h3><div class=row><label>Repeat<select id=icsFreq>${o('monthly', 'Monthly', R.report === 'quarterly' ? 'quarterly' : 'monthly')}${o('quarterly', 'Every 3 months', R.report)}</select></label><label>Day of month<select id=icsDay>${Array.from({ length: 28 }, (_, i) => o(i + 1, i + 1, 1)).join('')}</select></label><label>Time<input type=time id=icsTime value="09:00"></label></div>
+ <button data-act=ics>Download calendar reminder (.ics)</button><small>Open the downloaded file and your calendar app will offer to add it, with an alert at the time you chose. Nothing about your trips is in the file.</small></div>`; };
+
+/* ---------- charts: plain SVG and CSS, no libraries ---------- */
+const MON3 = MON.map(m => m.slice(0, 3));
+const niceMax = v => { if (!(v > 0)) return 1; const p = 10 ** Math.floor(Math.log10(v)); for (const k of [1, 2, 4, 8, 10]) if (k * p >= v) return k * p; return 10 * p; };
+function colChart(keys, series, fmt, title) {
+  const W = 360, H = 200, L = 38, R = 6, T = 16, B = 24, pw = W - L - R, ph = H - T - B, n = keys.length, tot = keys.map((k, i) => series.reduce((a, q) => a + q.vals[i], 0)), mx = niceMax(Math.max(0, ...tot)), bw = pw / n, bar = bw * .68;
+  let g = '';
+  for (let i = 0; i <= 4; i++) { const y = T + ph - ph * i / 4; g += `<line x1=${L} x2=${W - R} y1=${y} y2=${y} class=gl /><text x=${L - 4} y=${y + 3} class=ax text-anchor=end>${esc(fmt(mx * i / 4))}</text>`; }
+  keys.forEach((k, i) => {
+    let y = T + ph; const x = L + i * bw + (bw - bar) / 2;
+    for (const q of series) { const h = q.vals[i] / mx * ph; if (h > 0) { y -= h; g += `<rect x=${x.toFixed(1)} y=${y.toFixed(1)} width=${bar.toFixed(1)} height=${h.toFixed(1)} fill="${q.color}"><title>${esc(MON3[+k.slice(5) - 1] + ' ' + k.slice(0, 4) + ', ' + q.name + ': ' + fmt(q.vals[i]))}</title></rect>`; } }
+    if (tot[i] > 0) g += `<text x=${(x + bar / 2).toFixed(1)} y=${(y - 2).toFixed(1)} class=vl text-anchor=middle>${esc(fmt(tot[i]))}</text>`;
+    g += `<text x=${(x + bar / 2).toFixed(1)} y=${H - 10} class=ax text-anchor=middle>${MON3[+k.slice(5) - 1]}</text>`;
+  });
+  return `<svg viewBox="0 0 ${W} ${H}" class=chart role=img aria-label="${esc(title)}">${g}</svg>`;
+}
+const legendOf = series => `<div class=lgd>${series.map(q => `<span><i style="background:${q.color}"></i>${esc(q.name)}</span>`).join('')}</div>`;
+const hbars = (items, fmt) => { const mx = Math.max(0, ...items.map(i => i.v)); return items.length ? items.map(i => `<div class=hb><div class=row><span>${esc(i.label)}</span><b>${esc(fmt(i.v))}</b></div><div class=hbt><div class=hbf style="width:${mx ? Math.max(1, i.v / mx * 100).toFixed(1) : 0}%;${i.c ? 'background:' + i.c : ''}"></div></div></div>`).join('') : '<small>No data in this range.</small>'; };
+function vCharts() {
+  const S = stats(), t0 = today(), rg = UI.crange || '12m', from = rg === 'all' ? '' : rg === 'year' ? t0.slice(0, 4) + '-01-01' : addDays(t0, -365);
+  const L = ST.trips.filter(t => ['confirmed', 'reported'].includes(t.status)), keys = [];
+  for (let i = 11; i >= 0; i--) { const d = new Date(Date.UTC(+t0.slice(0, 4), +t0.slice(5, 7) - 1 - i, 1)); keys.push(d.toISOString().slice(0, 7)); }
+  const mo = {}; for (const k of keys) mo[k] = { out: 0, ret: 0, chain: 0, amt: 0 };
+  const dst = {}, veh = {};
+  for (const t of L) {
+    const c = calc(t, S), m_ = c.miles || 0, k = t.date.slice(0, 7);
+    if (mo[k]) { mo[k][t.dir === 'ret' ? 'ret' : t.dir === 'chain' ? 'chain' : 'out'] += m_; mo[k].amt += c.amt || 0; }
+    if (!from || t.date >= from) { dst[t.dest] = (dst[t.dest] || 0) + m_; const v = t.vehicle || ST.meta.defaultVehicle; veh[v] = (veh[v] || 0) + m_; }
+  }
+  const ms = [{ name: 'Outbound', color: 'var(--c1)', vals: keys.map(k => mo[k].out) }, { name: 'Return', color: 'var(--c2)', vals: keys.map(k => mo[k].ret) }, { name: 'Between destinations', color: 'var(--c3)', vals: keys.map(k => mo[k].chain) }];
+  const as = [{ name: 'Estimated reimbursement', color: 'var(--c1)', vals: keys.map(k => mo[k].amt) }];
+  const f1 = n => n >= 100 ? String(Math.round(n)) : String(Math.round(n * 10) / 10), fu = n => '$' + (n >= 100 ? Math.round(n) : Math.round(n * 100) / 100);
+  const dItems = Object.entries(dst).filter(e => e[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([id, v]) => ({ label: D(id).name, v })), vItems = Object.entries(veh).filter(e => e[1] > 0).sort((a, b) => b[1] - a[1]).map(([id, v]) => ({ label: VN(id), v }));
+  const appr = ST.trips.filter(t => t.status === 'confirmed').reduce((a, t) => a + (calc(t, S).amt || 0), 0), R_ = ST.reports, sum = f => R_.filter(f).reduce((a, r) => a + (r.total || 0), 0);
+  const pipe = [{ label: 'Approved, not in a report', v: appr, c: 'var(--c3)' }, { label: 'In a report, not submitted', v: sum(r => !r.submitted), c: 'var(--dim)' }, { label: 'Submitted, awaiting payment', v: sum(r => r.submitted && !r.paid), c: 'var(--c2)' }, { label: 'Paid', v: sum(r => r.paid), c: 'var(--c1)' }];
+  const tbl = (hd, rows) => `<details><summary>Show as a table</summary><table><tr>${hd.map(h => `<th>${esc(h)}</th>`).join('')}</tr>${rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</table></details>`;
+  const any = L.length > 0;
+  return `<h2>Charts</h2><div class=row><button data-act=go data-id=home>Back to Home</button><label>Range for the lists below<select data-f=crange><option value=12m ${rg === '12m' ? 'selected' : ''}>Last 12 months</option><option value=year ${rg === 'year' ? 'selected' : ''}>This year</option><option value=all ${rg === 'all' ? 'selected' : ''}>All time</option></select></label></div>
+ ${any ? '' : '<p class=dim>Charts use approved and reported legs. Approve some trips and they will appear here. All amounts are estimates.</p>'}
+ <div class=card><h3>Miles per month</h3>${colChart(keys, ms, f1, 'Business miles per month for the last 12 months, split into outbound, return and between destinations')}${legendOf(ms)}${tbl(['Month', 'Outbound', 'Return', 'Between', 'Total'], keys.map(k => [k, f1(mo[k].out), f1(mo[k].ret), f1(mo[k].chain), f1(mo[k].out + mo[k].ret + mo[k].chain)]))}</div>
+ <div class=card><h3>Estimated reimbursement per month</h3>${colChart(keys, as, fu, 'Estimated reimbursement in dollars per month for the last 12 months')}${tbl(['Month', 'Estimate'], keys.map(k => [k, usd(mo[k].amt)]))}</div>
+ <div class=card><h3>Miles by destination</h3>${hbars(dItems, f1)}</div>
+ ${ST.meta.vehicles.length > 1 || vItems.length > 1 ? `<div class=card><h3>Miles by vehicle</h3>${hbars(vItems, f1)}</div>` : ''}
+ <div class=card><h3>Where the money stands</h3><small>Estimates, from approved legs and your reports.</small>${hbars(pipe, fu)}</div>`;
+}
+
+/* ---------- accessibility: names for unlabeled fields, state for toggle buttons, focus after navigation ---------- */
+const FLN = { q: 'Search', from: 'From date', to: 'To date', preset: 'Period preset', tpl: 'Report template', fmt: 'Report format', hname: 'Home name', email: 'Recipient email', cc: 'Your CC email', tpurpose: 'Business purpose', tcomment: 'Comments', tmi: 'Verified miles', tadj: 'Reported miles', dsname: 'Destination name', hpaste: 'Pasted coordinates', import: 'Choose Timeline file' };
+function a11y() {
+  const m = $('#main'); if (!m) return;
+  m.querySelectorAll('input,select,textarea').forEach(el => {
+    if (el.type === 'hidden' || el.hasAttribute('aria-label') || el.hasAttribute('aria-labelledby') || el.closest('label') || (el.id && m.querySelector('label[for="' + el.id + '"]'))) return;
+    el.setAttribute('aria-label', el.getAttribute('placeholder') || FLN[el.dataset.f] || el.dataset.f || el.type);
+  });
+  m.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-pressed', b.classList.contains('on') ? 'true' : 'false'));
+  m.querySelectorAll('.cd.sel').forEach(b => b.setAttribute('aria-pressed', 'true'));
+  document.querySelectorAll('nav button').forEach(b => { if (b.classList.contains('on')) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+}
+
+/* ---------- updates ---------- */
+async function checkUpdate(manual) {
+  try {
+    const r = await fetch('app.js', { cache: 'no-cache' }); if (!r.ok) throw new Error('offline');
+    const m = /APP_VERSION = '(\d+)'/.exec(await r.text()), newer = m && m[1] !== APP_VERSION;
+    if (newer) showUpdate(); else if (manual) msg('You have the latest version (' + APP_VERSION + ').');
+    return !!newer;
+  } catch (e) { if (manual) msg('Could not check for updates. You may be offline.', 1); return false; }
+}
+function showUpdate() { const b = $('#upd'); if (b) b.hidden = false; }
+
 /* ---------- home and settings ---------- */
 /* Tools for choosing home: current location, pasted coordinates, or a Google Maps lookup. Nothing is sent anywhere by the app itself. */
 const homeTools = (p = 'h') => `<div class=row><button type=button data-act=hgeo data-p=${p}>Use my current location</button></div><small id=${p}geo></small>
@@ -747,15 +881,16 @@ function vHome() {
   const M = ST.meta, T_ = ST.trips, act = T_.filter(t => ['suggested', 'review'].includes(t.status)), R = ST.reports;
   const age = M.lastBackup ? Math.floor((Date.now() - Date.parse(M.lastBackup)) / 864e5) : null, imp = ST.imports.filter(i => i.status === 'complete').slice(-1)[0];
   const conf = T_.filter(FL.conflicts).length, ac = cands().length;
-  const al = [[ac, ac + ' places in your Timeline await a decision', 'dest', ''], [conf, conf + ' legs have data conflicts', 'trips', 'conflicts'], [act.length, act.length + ' legs awaiting review', 'trips', 'todo'], [act.filter(t => t.conf === 'low').length, act.filter(t => t.conf === 'low').length + ' low-confidence legs', 'trips', 'todo'], [act.filter(t => t.tentative && !t.occurred).length, act.filter(t => t.tentative && !t.occurred).length + ' missing legs, possibly another driver', 'trips', 'tentative'], [act.filter(t => !t.pass).length, act.filter(t => !t.pass).length + ' legs awaiting passenger confirmation', 'trips', 'passenger'], [T_.filter(t => t.status === 'confirmed').length, T_.filter(t => t.status === 'confirmed').length + ' approved legs not yet in a report', 'reports', ''], [R.filter(r => !r.submitted).length, R.filter(r => !r.submitted).length + ' reports awaiting submission', 'reports', ''], [R.filter(r => r.submitted && !r.paid).length, R.filter(r => r.submitted && !r.paid).length + ' reports awaiting payment', 'reports', ''], [age === null || age > 30, age === null ? 'No backup yet' : 'Last backup ' + age + ' days ago', 'settings', '']]
+  const al = [[ac, ac + ' places in your Timeline await a decision', 'dest', ''], [conf, conf + ' legs have data conflicts', 'trips', 'conflicts'], [act.length, act.length + ' legs awaiting review', 'trips', 'todo'], [act.filter(t => t.conf === 'low').length, act.filter(t => t.conf === 'low').length + ' low-confidence legs', 'trips', 'todo'], [act.filter(t => t.tentative && !t.occurred).length, act.filter(t => t.tentative && !t.occurred).length + ' missing legs, possibly another driver', 'trips', 'tentative'], [act.filter(t => !t.pass).length, act.filter(t => !t.pass).length + ' legs awaiting passenger confirmation', 'trips', 'passenger'], [T_.filter(t => t.status === 'confirmed').length, T_.filter(t => t.status === 'confirmed').length + ' approved legs not yet in a report', 'reports', ''], [R.filter(r => !r.submitted).length, R.filter(r => !r.submitted).length + ' reports awaiting submission', 'reports', ''], [R.filter(r => r.submitted && !r.paid).length, R.filter(r => r.submitted && !r.paid).length + ' reports awaiting payment', 'reports', '']]
     .filter(a => a[0]).map(a => `<div class=row><span>${esc(a[1])}</span><button data-act=go data-id=${a[2]} data-x="${a[3]}">Open</button></div>`).join('');
+  const tight = !M.tightenAsked && (M.clusterM > 150 || M.matchM > 100) ? `<div class=card><h3>Tighter place matching is recommended</h3><small>Your places are grouped within ${M.clusterM} m and matched to destinations within ${M.matchM} m. That is looser than the new recommended 100 m and 100 m, and can merge two different places that are close together. Switching re-matches your visits; approved legs stay approved, and any whose match changes are flagged for you to review.</small><div class=row><button class=pri data-act=tighten>Use recommended (100 m)</button><button data-act=keeploose>Keep my settings</button></div></div>` : '';
   const hc = !M.home ? `<div class=card><h3>Set your home location</h3><small>Mileage is measured from home, so this is needed before trips can be approved. Stand at home and use your current location, or enter it another way below, then tap Save home. (Importing a Timeline file will also suggest a home for you to confirm.)</small>${homeFields(null)}${homeTools()}<button class=pri data-act=hok>Save home</button></div>`
     : !M.homeOk ? `<div class=card><h3>Confirm your home location</h3><small>Detected from your Timeline. Mileage legs are measured from here, and nothing can be approved until you confirm it.</small><a href="${esc(mapUrl(M.home.lat, M.home.lng))}" target=_blank rel=noopener>Open in Google Maps</a>${homeFields(M.home)}<details><summary>Use a different location</summary>${homeTools()}</details><button class=pri data-act=hok>Confirm home</button></div>` : '';
   const mm = {}; for (const t of T_) if (['confirmed', 'reported'].includes(t.status)) { const c = calc(t, {}), k = t.date.slice(0, 7), m = mm[k] = mm[k] || { o: 0, r: 0, a: 0 }; m[t.dir === 'ret' ? 'r' : 'o'] += c.miles || 0; m.a += c.amt || 0; }
   const st = UI.status ? `<div class="card ${UI.status.bad ? 'bad' : ''}" role=status><span>${esc(UI.status.text)}</span><button data-act=dismiss>Dismiss</button></div>` : '';
-  return `<h2>Timeline Mileage</h2>${st}${hc}<div class=card><div class=nums><div><small>Current rate</small><b>${rateFor(today()) == null ? '—' : (rateFor(today()) * 100).toFixed(1) + '¢'}</b></div>${cnt('Destinations', ST.dests.filter(d => d.status === 'approved').length)}${cnt('Legs on file', T_.length)}</div>${imp ? `<small>Latest import: ${esc(imp.name)}, ${imp.range[0]} to ${imp.range[1]}, ${imp.visits} visits.</small>` : ''}${al || '<small>All caught up.</small>'}</div>
+  return `<h2>Timeline Mileage</h2>${st}${hc}${remCard()}${tight}<div class=card><div class=nums><div><small>Current rate</small><b>${rateFor(today()) == null ? '—' : (rateFor(today()) * 100).toFixed(1) + '¢'}</b></div>${cnt('Destinations', ST.dests.filter(d => d.status === 'approved').length)}${cnt('Legs on file', T_.length)}</div>${imp ? `<small>Latest import: ${esc(imp.name)}, ${imp.range[0]} to ${imp.range[1]}, ${imp.visits} visits.</small>` : ''}${al || '<small>All caught up.</small>'}</div>
  <div class=card><h3>Import Timeline</h3><small>Export from the Google Maps app (Settings, Location, Timeline, Export timeline data), ideally one quarter at a time. The file is read on this device and not kept; only the visits and drives needed for review are saved. Overlapping exports are merged, never duplicated.</small><label class="btn pri">Choose Timeline.json<input type=file accept=".json,application/json" data-f=import hidden></label></div>
- ${Object.keys(mm).length ? `<h3>Business miles by month</h3><table><tr><th>Month</th><th>Out</th><th>Return</th><th>Estimate</th></tr>${Object.keys(mm).sort().reverse().slice(0, 12).map(k => `<tr><td>${k}</td><td>${mi(mm[k].o)}</td><td>${mi(mm[k].r)}</td><td>${usd(mm[k].a)}</td></tr>`).join('')}</table>` : ''}
+ ${Object.keys(mm).length ? `<div class=row><h3>Business miles by month</h3><button data-act=go data-id=charts>View charts</button></div><table><tr><th>Month</th><th>Out</th><th>Return</th><th>Estimate</th></tr>${Object.keys(mm).sort().reverse().slice(0, 12).map(k => `<tr><td>${k}</td><td>${mi(mm[k].o)}</td><td>${mi(mm[k].r)}</td><td>${usd(mm[k].a)}</td></tr>`).join('')}</table>` : ''}
  <h3>Import history</h3>${ST.imports.slice().reverse().map(i => `<div class=card><b>${esc(i.name)}</b><small>${i.range[0]} to ${i.range[1]}. Imported ${i.at.slice(0, 10)}. ${i.visits} visits in ${i.outings} outings.${i.merge ? ' ' + i.merge.added + ' new, ' + i.merge.updated + ' updated, ' + (i.merge.identical + i.merge.ignored) + ' already on file, ' + i.merge.conflicts + ' conflicts.' : ''} ${i.legs ?? 0} new legs.</small><small>${esc(sumLine(i.summary))}</small></div>`).join('') || '<small>No imports yet.</small>'}`;
 }
 async function vSettings() {
@@ -767,9 +902,11 @@ async function vSettings() {
  <div class=row><input type=date id=rf><input type=number step=.01 id=rr placeholder="¢ per mile"><select id=rt><option>IRS</option><option>Employer</option></select><input id=rn placeholder="Source or note"><button data-act=radd>Add rate</button></div><small>Each leg uses the rate in effect on its travel date. Finalized reports keep their own copy, and a rate used by a finalized report cannot be removed. Add a new rate with a later date instead. The IRS rate is a default, not a requirement: add an Employer schedule and select it below if Springbrook uses a different rate.</small></div>
  <div class=card><h3>Reimbursement policy</h3><label>Rate schedule used ${sel('rateType', M.rateType, [['IRS', 'IRS standard rate'], ['Employer', 'Employer-specific rate']])}</label><label>Reimbursement mileage basis ${sel('basis', M.basis, [['actual', 'Actual mileage'], ['shortest', 'Shortest recorded mileage']])}</label>
  ${['dec', 'detourPct', 'anomalyPct', 'clusterM', 'matchM', 'legGapMin'].map(numIn).join('')}</div>
+ ${remSettings()}
  <div class=card><h3>Email draft</h3><label>Recipient<input type=email data-f=email value="${esc(M.email)}"></label><label>Your CC<input type=email data-f=cc value="${esc(M.cc)}"></label><small>Opens your email app with a draft. You attach the report yourself. Sending does not mark anything submitted.</small></div>
  <div class=card><h3>Backup and restore</h3><small>Last backup: ${M.lastBackup ? M.lastBackup.slice(0, 10) : 'never'}. Data lives only in this browser on this device; clearing browser data erases it.${est ? ' Storage used: ' + (est.usage / 1048576).toFixed(1) + ' MB of ' + (est.quota / 1048576).toFixed(0) + ' MB.' : ''}</small>
- <button class=pri data-act=backup>Download complete backup</button><button data-act=backupe>Download encrypted backup</button><small>An encrypted backup needs its password to restore; a lost password cannot be recovered. The app itself has no lock, and browser storage is not encrypted.</small><label class=btn>Restore backup<input type=file accept=".json" data-f=restore hidden></label><small>Restore checks the whole file first, downloads a copy of your current data, then replaces everything in one step.</small><button data-act=aexp>Export audit history</button><button data-act=recalc>Recalculate legs</button></div>
+ <button class=pri data-act=bknow>Back up now (share or save to Drive or Files)</button><button data-act=backup>Download complete backup</button><button data-act=backupe>Download encrypted backup</button><small>An encrypted backup needs its password to restore; a lost password cannot be recovered. The app itself has no lock, and browser storage is not encrypted.</small><label class=btn>Restore backup<input type=file accept=".json" data-f=restore hidden></label><small>Restore checks the whole file first, downloads a copy of your current data, then replaces everything in one step.</small><button data-act=aexp>Export audit history</button><button data-act=recalc>Recalculate legs</button></div>
+ <div class=card><h3>About and updates</h3><small>Version ${APP_VERSION}. When you are online the app loads the newest files each time you open it, and shows an Update bar if a newer version appears while it is open. It works offline from the last saved copy.</small><button data-act=chkupd>Check for updates</button></div>
  <div class=card><h3>Reset</h3><small>Both options download a backup first and ask you to type RESET. Restore that backup from this page if you change your mind.</small>
  <button data-act=rst1>Clear imported trips only</button><small>Removes imported Timeline outings, trip legs, manual drives and import history. Keeps your home, approved destinations, vehicles, rates, settings, finalized reports (and the legs inside them).</small>
  <button data-act=rst2 class=danger>Erase everything and start fresh</button><small>Removes all data in this browser, including reports and history, and returns the app to a first launch.</small></div>
@@ -790,7 +927,7 @@ ${S('6. Approve destinations (Places tab)', `<p>Timeline lists places by coordin
 ${S('6c. Name a place, set it aside, bring it back', `<p>Every place in <b>Places found in your Timeline</b> can be named, even if you do not approve it. Type a name (and use <b>Verify on Google Maps</b> if you are unsure what it is), then choose <b>Approve destination</b> to use it for reimbursement, or <b>Set aside (not approved)</b> to keep it out of your reports. A set-aside place leaves the review list but is kept, with its name, under <b>Set-aside places</b> at the top of Places. Approved destinations can also be set aside with <b>Set aside (remove approval)</b>.</p><p>In <b>Set-aside places</b> you can rename a place, check it on the map, and tap <b>Approve</b> to use it again (its excluded legs are reopened for review), or <b>Return to review list</b> to put it back in the Timeline list (this forgets its name).</p>`)}
 ${S('6b. Add a destination by hand', `<p>If a place was never found in your Timeline, or you want it set up ahead of time, add it yourself: on <b>Places</b> tap <b>+ Add destination</b> (or tap <b>+ New destination</b> while adding a missing drive). Enter a name, then set the location with <b>Use my current location</b> (while you are there), coordinates pasted from Google Maps, or an address looked up in Google Maps. Optional: an address and a default business purpose for your records.</p><p>The new destination is approved right away. Any Timeline visits within about 25 m of it are matched to it and their legs appear under Trips for review. Drives for it that Timeline missed can be added with <b>+ Add missing drive</b>.</p>`)}
 ${S('6a. Two places close together', `<p>If you visited a place near an approved destination that is not the same place, split it out so it gets its own name and its own legs.</p><ol><li>On a leg under <b>Trips</b>, tap <b>Different place?</b> (or on <b>Places</b>, open the destination and tap <b>Split visits…</b>).</li><li>Tick the visits that were really the other place. The list shows each visit's date and how far it was from the saved spot; use the map link to check.</li><li>Type the new name and tap <b>Create new destination</b>.</li></ol><p>The app then re-sorts every visit, so each goes to the nearest destination. Legs already made for the moved visits are re-evaluated: unapproved ones disappear and approved ones are reopened for review. Finalized reports never change. Future imports keep sending those visits to the new destination. To undo, use <b>Merge into…</b> on the new destination. If places are still being grouped together, lower <b>Destination match distance</b> in Settings.</p>`)}
-${S('7. Review trips (Trips tab)', `<p>Each trip is split into <b>legs</b>, and each leg shows its route (for example <i>Home → Acme</i>, <i>Acme → Home</i>).</p><ul><li><b>Outbound</b>: home to the first approved destination. <b>Return</b>: the last approved destination to home. <b>Between destinations</b>: one approved destination to the next. Between-destination legs are <u>never</u> counted unless you tick the box saying the trip started at the previous destination.</li><li><b>Evidence</b> (tap to expand) shows the drives that make up the leg.</li><li>Confidence is <b>high</b>, <b>medium</b> or <b>low</b>. Low-confidence legs ask you to confirm before approving.</li><li>A <b>tentative</b> leg means the Timeline has no matching drive (for example the customer rode with another driver, or the phone missed it). Tick <b>I confirm this leg actually happened</b> only if it did.</li></ul><p><b>To approve a leg:</b> tick <b>The eligible Springbrook customer was a passenger</b>, check or correct <b>Verified miles</b> if needed, add a <b>Business purpose</b> and comments, then tap <b>Approve</b>. Use <b>Exclude</b> for trips that do not qualify. Each outbound and each return leg is approved separately.</p><p><b>Other controls:</b> <b>Reported miles (adjust)</b> overrides the miles that go on the report while keeping the actual miles on record. <b>Estimate: use outbound miles</b> is available on return legs when no drive was recorded; it is labeled as an estimate. A <b>Detour reason</b> is requested when a trip is much longer than your shortest recorded route to the same place.</p><p><b>Filters</b> across the top: To review, Missing leg, Need passenger, Conflicts, Confirmed, Excluded, Reported, Manually verified, All. <b>Bulk</b> buttons set a purpose, exclude, or approve many legs at once; bulk approval only applies to high-confidence legs with passenger already confirmed and no warnings.</p><p><b>Conflicts:</b> an orange box means newer Timeline data differs from what you have. Choose <b>Use newer data</b> or <b>Keep existing</b>, or <b>Use Timeline value / Keep my approved value</b> for a changed mileage.</p>`)}
+${S('7. Review trips (Trips tab)', `<p>Each trip is split into <b>legs</b>, and each leg shows its route (for example <i>Home → Acme</i>, <i>Acme → Home</i>).</p><ul><li><b>Outbound</b>: home to the first approved destination. <b>Return</b>: the last approved destination to home. <b>Between destinations</b>: one approved destination to the next. Between-destination legs are <u>never</u> counted unless you tick the box saying the trip started at the previous destination.</li><li><b>Evidence</b> (tap to expand) shows the drives that make up the leg.</li><li>Confidence is <b>high</b>, <b>medium</b> or <b>low</b>. Low-confidence legs ask you to confirm before approving.</li><li>A <b>tentative</b> leg means the Timeline has no matching drive (for example the customer rode with another driver, or the phone missed it). Tick <b>I confirm this leg actually happened</b> only if it did.</li></ul><p><b>To approve a leg:</b> tick <b>The eligible Springbrook customer was a passenger</b>, check or correct <b>Verified miles</b> if needed, add a <b>Business purpose</b> and comments, then tap <b>Approve</b>. Use <b>Exclude</b> for trips that do not qualify. Each outbound and each return leg is approved separately.</p><p><b>Other controls:</b> <b>Reported miles (adjust)</b> overrides the miles that go on the report while keeping the actual miles on record. <b>Estimate: use outbound miles</b> is available on return legs when no drive was recorded; it is labeled as an estimate. A <b>Detour reason</b> is requested when a trip is much longer than your shortest recorded route to the same place.</p><p><b>Filters</b> across the top: To review, Missing leg, Need passenger, Conflicts, Confirmed, Excluded, Reported, Manually verified, All. <b>Bulk</b> buttons set a purpose, <b>confirm the passenger on every leg shown</b> (use a filter first, and only if it is true for each one), exclude, or approve many legs at once; bulk approval only applies to high-confidence legs with passenger already confirmed and no warnings.</p><p><b>Conflicts:</b> an orange box means newer Timeline data differs from what you have. Choose <b>Use newer data</b> or <b>Keep existing</b>, or <b>Use Timeline value / Keep my approved value</b> for a changed mileage.</p>`)}
 ${S('7a. Add a drive Timeline missed (manual drive)', `<p>If Timeline did not record a real drive, add it yourself so it can still be reviewed and reported.</p><ol><li>On <b>Trips</b>, tap <b>+ Add missing drive</b> (or open the Calendar, tap a day, and use <b>Add missing drive on this day</b>).</li><li>Choose the <b>date</b>, the <b>approved destination</b> and the <b>direction</b>: Outbound (Home to destination), Return (destination to Home), or Between destinations (also pick the starting destination).</li><li>Enter the <b>miles driven</b>. Get this from Google Maps (the route you actually drove) or your odometer, not a guess. Times are optional.</li><li>Pick the <b>vehicle</b>, add the <b>business purpose</b>, and explain <b>why Timeline missed it</b> (required, and saved in the audit history).</li><li>Tap <b>Add drive</b>. It appears as a <b>Manual</b> leg under To review. Approve it like any other leg; the passenger confirmation still applies.</li></ol><p>Manual drives are labeled "Manually added" in the Mileage source column of reports, are never overwritten or removed by a later Timeline import, and can be deleted until they are in a finalized report. If a leg for the same date and destination already exists, the app asks you to confirm so you do not enter a drive twice.</p>`)}
 ${S('7b. Calendar view', `<p>On <b>Trips</b>, tap <b>Calendar</b> to see a month at a time. Each day shows how many legs and miles it has, colored by status: amber needs review, green approved, gray already reported, red has a conflict. Hatched days have <b>no Timeline data imported</b>, so a blank day there may just mean you have not imported that period or Timeline was off, not that you did not drive.</p><p>Tap a day to see and approve its legs, or to add a missing drive. Use Prev, Next and Today to move between months. The box under the calendar totals the month's approved miles and estimate.</p>`)}
 ${S('7c. Vehicles', `<p>Add each vehicle you drive under <b>Settings, Vehicles</b>. One is the <b>default</b>. On each leg's card under Trips, choose which vehicle was used (the choice appears once you have more than one vehicle, and for any leg that has one set). Reports show the vehicle in the <b>Vehicle</b> column (included in the Detailed, Audit and Personal Review templates; add it to any other under Columns) and include a <b>Vehicle Summary</b> sheet in Excel. Removing a vehicle moves its legs to the default vehicle; finalized reports keep the name they were created with.</p>`)}
@@ -799,6 +936,7 @@ ${S('9. Send the report by email', `<ol><li>Enter the recipient and your CC addr
 ${S('10. Track submitted and paid', `<p>In <b>Report history</b>, tick <b>Submitted</b> once you have sent the report, and <b>Paid</b> when reimbursed (Paid requires Submitted). Home shows reminders for reports awaiting submission or payment.</p>`)}
 ${S('11. Back up and restore your data', `<p>Your data lives only in this browser on this device. Clearing browser data or losing the phone erases it, so back up regularly (the Home screen reminds you after 30 days).</p><ul><li><b>Settings, Download complete backup</b> saves a file with everything. <b>Download encrypted backup</b> protects it with a password; a lost password cannot be recovered.</li><li><b>Restore backup</b> checks the whole file first. If anything is wrong it is rejected and your data stays unchanged. If it is good, the app downloads a copy of your current data and then replaces everything.</li><li><b>Export audit history</b> saves a record of every change.</li></ul>`)}
 ${S('11a. Reset and start over', `<p>Under <b>Settings, Reset</b> there are two options, and both download a backup first and ask you to type RESET.</p><ul><li><b>Clear imported trips only</b> removes imported Timeline data, trip legs, manual drives and import history, but keeps your home, destinations, vehicles, rates, settings and finalized reports. Use it if an import went wrong and you want to re-import.</li><li><b>Erase everything</b> removes all data in this browser and returns the app to a first launch.</li></ul><p>To undo, use <b>Restore backup</b> with the file that was downloaded.</p>`)}
+${S('11b. Reminders, charts and updates', `<p><b>Reminders.</b> Reminders appear at the top of <b>Home</b> each time you open the app: create your report when a month or quarter ends with legs not yet reported, import a new Timeline when the last one is getting old, back up, and check on reports that are still unpaid after 30 days. Tap <b>Remind me in 7 days</b> to hide one for a week. Choose how often under <b>Settings, Reminders</b>.</p><p>A web app cannot wake your phone by itself. For an alert that arrives even when the app is closed, go to <b>Settings, Reminders, Phone calendar reminder</b>, pick how often, the day and the time, and tap <b>Download calendar reminder</b>. Open the downloaded file and your calendar app will offer to add a repeating event with an alert.</p><p><b>Charts.</b> On <b>Home</b>, tap <b>View charts</b>. You get miles per month (outbound, return and between destinations), estimated reimbursement per month, miles by destination, miles by vehicle (when you have more than one) and where the money stands (approved, in a report, submitted, paid). Each chart can also be shown as a table. They use approved and reported legs, and the amounts are estimates.</p><p><b>Backup.</b> <b>Back up now</b> (on the reminder and in Settings) opens your phone's share sheet so you can send the file straight to Drive, Files or email; on a computer it downloads.</p><p><b>Updates.</b> When you are online the app loads the newest version every time you open it. If a newer version appears while the app is open, a bar at the top says so; tap <b>Reload</b>. <b>Settings, About and updates, Check for updates</b> checks on demand. The app still works offline using the last saved copy.</p><p><b>Place matching.</b> If your matching distances are looser than the recommended 100 m, Home offers to tighten them once. You can keep your own values.</p>`)}
 ${S('12. Troubleshooting', `<ul><li><b>"Confirm your home location first"</b>: use the Confirm home button on Home.</li><li><b>No trips appear</b>: approve destinations on the Places tab first.</li><li><b>A trip is missing a return</b>: look under the <i>Missing leg</i> filter. Confirm it happened or exclude it.</li><li><b>Mileage looks wrong</b>: expand Evidence, compare with Google Maps, and enter <b>Verified miles</b> if needed.</li><li><b>Import takes long or times out</b>: export a shorter date range.</li><li><b>App will not update</b>: close it fully and reopen; if needed, clear the site's cached files (not site data) in the browser.</li><li><b>Moved house?</b> Change home in Settings, then re-import your Timeline files so outings are regrouped.</li></ul>`)}
 ${S('13. Privacy and limits', `<ul><li>No Google account sign-in, no location lookups and no data sent anywhere. The app only opens Google Maps links when you tap them.</li><li>Browser storage is not encrypted, and the app has no password lock. Protect the device with a screen lock.</li><li>Amounts are estimates, not a guarantee of payment.</li></ul>`)}`;
 }
@@ -808,10 +946,10 @@ const loadFailHtml = () => `<div class="card bad"><b>The app could not load your
 async function render() {
   if (!ST.meta) { $('#main').innerHTML = loadFailHtml(); return; }
   const y = scrollY; let h;
-  try { h = UI.view === 'home' ? vHome() : UI.view === 'trips' ? vTrips() : UI.view === 'dest' ? vDest() : UI.view === 'reports' ? vReports() : UI.view === 'help' ? vHelp() : await vSettings(); } catch (e) { h = '<p class="msg bad">Display error: ' + esc(e.message) + '</p>'; }
-  $('#main').innerHTML = h; document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.id === UI.view)); scrollTo(0, y);
+  try { h = UI.view === 'home' ? vHome() : UI.view === 'trips' ? vTrips() : UI.view === 'dest' ? vDest() : UI.view === 'reports' ? vReports() : UI.view === 'charts' ? vCharts() : UI.view === 'help' ? vHelp() : await vSettings(); } catch (e) { h = '<p class="msg bad">Display error: ' + esc(e.message) + '</p>'; }
+  $('#main').innerHTML = h; document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.id === UI.view)); a11y(); scrollTo(0, y);
 }
-const go = (v, f) => { UI.view = v; if (f) UI.filter = f; UI.lim = 40; render(); scrollTo(0, 0); };
+const go = async (v, f) => { UI.view = v; if (f) UI.filter = f; UI.lim = 40; await render(); scrollTo(0, 0); const h = $('#main h2'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } };
 const guard = fn => async (...a) => { try { return await fn(...a); } catch (e) { toast('Could not save: ' + (e && e.message ? e.message : e) + ' Nothing was changed.', 1); try { render(); } catch (_) { /* ignore */ } } };
 const A = {
   dundo: async b => { const d = D(b.dataset.id); if (!d || d.status !== 'excluded') return; UI.dismOpen = true; await save([{ s: 'dests', del: d.id }, aud('dest-undismiss', d.id, (d.name || '') + ' returned to the review list', 'excluded', null)]); msg('Returned to the review list below. Name and approve it there.'); },
@@ -879,7 +1017,7 @@ const A = {
   go: b => go(b.dataset.id, b.dataset.x), filt: b => { UI.filter = b.dataset.id; UI.lim = 40; render(); }, more: () => { UI.lim += 40; render(); }, morec: () => { UI.cl += 25; render(); }, dismiss: () => { UI.status = null; render(); },
   st: async b => { const t = T(b.dataset.id), s = b.dataset.s; if (s === 'confirmed') await approve(t); else await edit(t, 'trips', 'status', s, 'status'); render(); },
   est: async b => { const t = T(b.dataset.id), o = ST.trips.find(x => x.x === t.x && x.dest === t.dest && x.dir === 'out'), m = o && (o.manualMi ?? o.actualMi); if (m == null) return msg('No outbound mileage to base an estimate on.', 1); await editMany(t, 'trips', { manualMi: rnd(m, 2), est: true }, 'return estimated from outbound'); render(); },
-  bpur: () => bulk('pur'), bexc: () => bulk('exc'), bapp: () => bulk('app'), dapp, dnot,
+  bpur: () => bulk('pur'), bpass: () => bulk('pass'), bexc: () => bulk('exc'), bapp: () => bulk('app'), dapp, dnot,
   fav: async b => { const d = D(b.dataset.id); await edit(d, 'dests', 'fav', !d.fav); render(); },
   dexcl: async b => {
     const d = D(b.dataset.id); if (!confirm('Set aside "' + d.name + '"? Its unreported legs are excluded. You can approve it again later from Set-aside places.')) return;
@@ -914,12 +1052,18 @@ const A = {
     if (!confirm('Remove this rate? Unreported legs will be recalculated.')) return;
     await setMeta({ rates: M.rates.filter((_, i) => i !== +b.dataset.id) }, 'rate removed ' + r.from + ' ' + r.rate); render();
   },
-  backup: () => backup(), backupe: () => backup(1), aexp: async () => dl('audit-history-' + today() + '.json', JSON.stringify(await DB.all('audit'), null, 1), 'application/json')
+  snz: async b => { const R = RMD(); await save([{ s: 'meta', put: Object.assign({}, ST.meta, { remind: Object.assign({}, R, { snooze: Object.assign({}, R.snooze, { [b.dataset.id]: addDays(today(), 7) }) }) }) }]); msg('Okay, I will remind you again in 7 days.'); },
+  tighten: async () => { const M = ST.meta, r = await saveWithRecalc([{ s: 'meta', put: Object.assign({}, M, { clusterM: Math.min(M.clusterM, 100), matchM: Math.min(M.matchM, 100), tightenAsked: true }) }, aud('settings', 'settings', 'Tighter place matching adopted', [M.clusterM, M.matchM], [Math.min(M.clusterM, 100), Math.min(M.matchM, 100)])]); msg('Place matching tightened to 100 m.' + (r.stats ? ' ' + r.stats.updated + ' legs refreshed, ' + r.stats.conflicts + ' flagged for review.' : '')); },
+  keeploose: async () => { await save([{ s: 'meta', put: Object.assign({}, ST.meta, { tightenAsked: true }) }]); msg('Okay, your matching settings are unchanged. You can change them any time in Settings.'); },
+  ics: () => { const f = $('#icsFreq').value, d = +$('#icsDay').value, t = $('#icsTime').value || '09:00'; if (!(d >= 1 && d <= 28)) return msg('Pick a day from 1 to 28.', 1); dl('timeline-mileage-reminder.ics', icsText(f, d, t), 'text/calendar'); msg('Calendar reminder downloaded. Open it to add it to your calendar.'); },
+  chkupd: () => checkUpdate(true),
+  backup: () => backup(), backupe: () => backup(1), bknow: () => backup(false, null, true), aexp: async () => dl('audit-history-' + today() + '.json', JSON.stringify(await DB.all('audit'), null, 1), 'application/json')
 };
 const TF = (f, k, d) => async e => { await edit(T(e.dataset.id), 'trips', f, k(e), d); render(); };
 const num_ = e => e.value === '' ? null : +e.value;
 const nonNeg = (e, label) => { const v = num_(e); if (v != null && (!Number.isFinite(v) || v < 0)) { msg(label + ' must be a number of at least 0.', 1); return false; } return true; };
 const H = {
+  remrep: e => setRem({ report: e.value }), remimp: e => setRem({ imp: e.value }), rembak: e => setRem({ backup: Number(e.value) }), crange: e => { UI.crange = e.value; render(); },
   import: e => e.files[0] && doImport(e.files[0]), restore: e => e.files[0] && restore(e.files[0]),
   dname: async e => { if (!e.value.trim()) { msg('A destination needs a name.', 1); return; } await edit(D(e.dataset.id), 'dests', 'name', e.value.trim(), 'destination name'); render(); },
   daddr: e => edit(D(e.dataset.id), 'dests', 'address', e.value.trim(), 'address'), dpurpose: e => edit(D(e.dataset.id), 'dests', 'purpose', e.value.trim(), 'default purpose'), dnote: e => edit(D(e.dataset.id), 'dests', 'note', e.value.trim(), 'notes'),
@@ -954,7 +1098,13 @@ if (typeof document !== 'undefined' && document.getElementById) {
     try {
       $('#busyX').onclick = () => UI.cancel && UI.cancel();
       await load(); render();
-      if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+      $('#updGo').onclick = () => location.reload();
+      if ('serviceWorker' in navigator) {
+        const had = !!navigator.serviceWorker.controller;
+        navigator.serviceWorker.register('sw.js').then(reg => { reg.update().catch(() => {}); document.addEventListener('visibilitychange', () => { if (!document.hidden) { reg.update().catch(() => {}); checkUpdate(); } }); }).catch(() => {});
+        navigator.serviceWorker.addEventListener('controllerchange', () => { if (had) showUpdate(); });
+      }
+      setTimeout(() => checkUpdate(), 3000);
     } catch (e) { UI.loadError = (e && e.name && e.name !== 'Error' ? e.name + ': ' : '') + (e && e.message || 'Storage is unavailable in this browser. Private browsing blocks it.'); $('#main').innerHTML = loadFailHtml(); }
   })();
 }
