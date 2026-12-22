@@ -55,7 +55,7 @@ const DB = {
       };
       q.onsuccess = () => { this.db = q.result; this.db.onversionchange = () => this.db.close(); ok(); };
       q.onerror = () => no(this.upgradeError ? new Error('The data upgrade failed and was rolled back, so your existing data is unchanged. (' + this.upgradeError.message + ')') : (q.error || new Error('Could not open the database.')));
-      q.onblocked = () => no(new Error('Another tab is using an older version of this app. Close it and reload.'));
+      q.onblocked = () => { const m = $('#main'); if (m) m.innerHTML = '<div class="card bad"><b>Waiting for another copy of this app to close.</b><p>An older copy of Timeline Mileage is still open in another tab, window or the installed app. Close all of them (swipe the installed app away). This page will continue by itself, or tap Reload.</p><button class=pri onclick="location.reload()">Reload</button></div>'; }; // not an error: the upgrade resumes when the other copy closes
     });
   },
   all(n) { return new Promise((ok, no) => { const r = this.db.transaction(n, 'readonly').objectStore(n).getAll(); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }); },
@@ -711,7 +711,9 @@ ${S('13. Privacy and limits', `<ul><li>No Google account sign-in, no location lo
 }
 
 /* ---------- shell ---------- */
+const loadFailHtml = () => `<div class="card bad"><b>The app could not load your data.</b><p>${esc(UI.loadError || 'Still starting. If this stays, tap Reload.')}</p><p>Your saved data has not been changed. Try Reload first. If it keeps happening, take a screenshot of this message so the problem can be fixed.</p><small>${esc(navigator.userAgent)}</small><div class=row><button class=pri onclick="location.reload()">Reload</button></div></div>`;
 async function render() {
+  if (!ST.meta) { $('#main').innerHTML = loadFailHtml(); return; }
   const y = scrollY; let h;
   try { h = UI.view === 'home' ? vHome() : UI.view === 'trips' ? vTrips() : UI.view === 'dest' ? vDest() : UI.view === 'reports' ? vReports() : UI.view === 'help' ? vHelp() : await vSettings(); } catch (e) { h = '<p class="msg bad">Display error: ' + esc(e.message) + '</p>'; }
   $('#main').innerHTML = h; document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.id === UI.view)); scrollTo(0, y);
@@ -806,6 +808,6 @@ if (typeof document !== 'undefined' && document.getElementById) {
       $('#busyX').onclick = () => UI.cancel && UI.cancel();
       await load(); render();
       if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
-    } catch (e) { $('#main').innerHTML = '<p class="msg bad">' + esc(e.message || 'Storage is unavailable in this browser. Private browsing blocks it.') + '</p>'; }
+    } catch (e) { UI.loadError = (e && e.name && e.name !== 'Error' ? e.name + ': ' : '') + (e && e.message || 'Storage is unavailable in this browser. Private browsing blocks it.'); $('#main').innerHTML = loadFailHtml(); }
   })();
 }
