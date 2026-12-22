@@ -202,7 +202,7 @@ function addForm() {
   const opt = (list, sel) => list.map(([k, l]) => `<option value="${esc(k)}" ${sel === k ? 'selected' : ''}>${esc(l)}</option>`).join('');
   return `<div class=card id=addform><h3>Add a drive that Timeline missed</h3><small>Use this only for real drives the Timeline did not record. It is labeled "Manual" on every report, and you still approve it like any other leg.</small>
  <label>Date<input type=date id=md_date value="${esc(d.date || today())}" max="${today()}"></label>
- <label>Destination<select id=md_dest>${opt(ap.map(x => [x.id, x.name]), d.dest)}</select></label><div class=row><button type=button data-act=adrvnew>+ New destination</button></div>
+ <label>Destination<select id=md_dest data-f=mddest>${opt(ap.map(x => [x.id, x.name]).concat([['__new', '+ Add a new destination…']]), d.dest)}</select></label><div class=row><button type=button data-act=adrvnew>+ New destination (enter a name and location)</button></div>
  <label>Direction<select id=md_dir>${opt([['out', 'Outbound: Home to destination'], ['ret', 'Return: destination to Home'], ['chain', 'Between destinations']], d.dir || 'out')}</select></label>
  <label>Starting destination (between-destination drives only)<select id=md_from>${opt(ap.map(x => [x.id, x.name]), d.from)}</select></label>
  <div class=row><label>Miles driven<input type=number step=.01 min=0 id=md_mi value="${esc(d.mi || '')}" placeholder="e.g. 12.4"></label><label>Left at (optional)<input type=time id=md_t0 value="${esc(d.t0 || '')}"></label><label>Arrived (optional)<input type=time id=md_t1 value="${esc(d.t1 || '')}"></label></div>
@@ -893,6 +893,7 @@ const H = {
   daddr: e => edit(D(e.dataset.id), 'dests', 'address', e.value.trim(), 'address'), dpurpose: e => edit(D(e.dataset.id), 'dests', 'purpose', e.value.trim(), 'default purpose'), dnote: e => edit(D(e.dataset.id), 'dests', 'note', e.value.trim(), 'notes'),
   dmerge: e => dmerge(e.dataset.id, e.value), dlat: dcoord, dlng: dcoord,
   hpaste: e => { const p = e.dataset.p || 'h', c = ll(e.value); if (!c) { msg('Could not read those coordinates. Paste them as "latitude, longitude", for example 42.126059, -75.948441.', 1); return; } $('#' + p + 'lat').value = c[0]; $('#' + p + 'lng').value = c[1]; e.value = ''; const o = $('#' + p + 'geo'); if (o) o.textContent = 'Coordinates entered. Review them, then save.'; },
+  mddest: e => { if (e.value === '__new') { captureAdd(); if (UI.adding) UI.adding.dest = ''; UI.newDest = { fromDrive: true }; render(); setTimeout(() => { const f = $('#newdest'); if (f) f.scrollIntoView({ block: 'start' }); }, 50); } },
   splitsel: e => { const s = new Set(UI.split.sel); e.checked ? s.add(e.dataset.id) : s.delete(e.dataset.id); UI.split.sel = [...s]; },
   tveh: TF('vehicle', e => e.value || null, 'vehicle'),
   vname: async e => { const n = e.value.trim(); if (!n || n.length > 60 || ST.meta.vehicles.some(v => v.id !== e.dataset.id && v.name.toLowerCase() === n.toLowerCase())) { msg('Vehicle names must be 1 to 60 characters and unique.', 1); return; } await setMeta({ vehicles: ST.meta.vehicles.map(v => v.id === e.dataset.id ? { ...v, name: n } : v) }, 'vehicle renamed'); render(); },
