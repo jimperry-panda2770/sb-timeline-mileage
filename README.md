@@ -24,7 +24,7 @@ Optional, not needed for the app to run: `REMEDIATION.md` (how each review item 
 1. Upload the 10 files above to the root of the `sb-timeline-mileage` repository, replacing the old ones.
 2. Settings, Pages, Deploy from a branch, `main`, `/ (root)`.
 3. Open https://jimperry-panda2770.github.io/sb-timeline-mileage/ and install it.
-4. **Every time you change any file, change the cache name in `sw.js`** (currently `timeline-mileage-v7`, for example to `v8`). Installed copies keep serving the old files until the name changes. After updating, close the app completely and open it again; it may take a second restart to pick up the new version.
+4. **Every time you change any file, change the cache name in `sw.js`** (currently `timeline-mileage-v8`, for example to `v9`). Installed copies keep serving the old files until the name changes. After updating, close the app completely and open it again; it may take a second restart to pick up the new version.
 
 **Upgrading existing data:** the first launch of a new version upgrades your saved data in place without deleting anything, recalculates legs, and keeps your approvals. Anything that now differs from Timeline is flagged for review. Download a backup (Settings) before updating anyway.
 
