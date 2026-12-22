@@ -112,6 +112,7 @@
       if (!validCoord(d.lat, d.lng)) E(w + ': coordinates are invalid.');
       if (!Array.isArray(d.placeIds) || d.placeIds.some(p => typeof p !== 'string')) E(w + ': place IDs are invalid.');
       if (!DEST_STATUS.includes(d.status)) E(w + ': unknown status "' + d.status + '".');
+      if (d.pins != null && (!Array.isArray(d.pins) || d.pins.length > 200 || d.pins.some(p => !Array.isArray(p) || !validCoord(p[0], p[1])))) E(w + ': pinned locations are invalid.');
       if (d.status === 'merged' && !ids.dests.has(d.mergedInto)) E(w + ': merged into a destination that is not in the backup.');
     });
     o.exc.forEach((x, i) => {

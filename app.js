@@ -21,7 +21,7 @@ const DW = ['Construction', 'Road closure', 'Traffic restrictions', 'Weather', '
 const STL = { suggested: 'Suggested', review: 'Requires review', confirmed: 'Confirmed', excluded: 'Excluded', reported: 'Reported' };
 const DEF = () => ({
   id: 'settings', schema: V.SCHEMA, needsRebuild: false, home: null, homeOk: false, basis: 'actual', rateType: 'IRS', dec: 1, detourPct: 15, anomalyPct: 20,
-  clusterM: 500, matchM: 150, legGapMin: 90, vehicles: [{ id: 'v1', name: 'My vehicle' }], defaultVehicle: 'v1', email: '', cc: '', lastBackup: null, templates: {},
+  clusterM: 100, matchM: 150, legGapMin: 90, vehicles: [{ id: 'v1', name: 'My vehicle' }], defaultVehicle: 'v1', email: '', cc: '', lastBackup: null, templates: {},
   rates: [['2024-01-01', .67, 'IRS Notice 2024-08'], ['2025-01-01', .70, 'IRS IR-2024-312'], ['2026-01-01', .725, 'IRS Notice 2026-10'], ['2026-07-01', .76, 'IRS IR-2026-29, mid-year increase']].map(r => ({ from: r[0], rate: r[1], type: 'IRS', note: r[2] }))
 });
 
@@ -266,13 +266,46 @@ function vVehicles() {
  <small>The default vehicle is used for legs with none chosen. Choose a vehicle on each leg under Trips. A vehicle that has legs can be removed; those legs move to the default vehicle. The vehicle name is printed on reports using a template with the Vehicle column (Detailed, Audit and Personal Review include it).</small></div>`;
 }
 
+
+/* ---------- split a destination: visits that are a different place close by ---------- */
+const stopKey = (x, i) => x.id + ':' + i;
+function visitsOf(destId) {
+  const out = [], d = D(destId);
+  for (const x of ST.exc) x.stops.forEach((s, i) => { const m = matchDest(s); if (m && m.id === destId) out.push({ key: stopKey(x, i), x, s, dist: Math.round(hav([d.lat, d.lng], s.pos)) }); });
+  return out.sort((p, q) => q.s.t0 - p.s.t0);
+}
+function splitPanel() {
+  const sp = UI.split, d = D(sp.dest), V_ = visitsOf(sp.dest), sel = new Set(sp.sel);
+  return `<div class=card id=splitpanel><h3>Split "${esc(d.name)}"</h3><small>Select the visits that were really a different place nearby. They become a new destination with its own name, and the original keeps the rest. Distance is how far each visit was from the original's saved spot; visits that are far from it are the likely ones. Use "Verify on Google Maps" to check.</small>
+ <div style="max-height:260px;overflow:auto">${V_.slice(0, 120).map(v => `<label class=chk><input type=checkbox data-f=splitsel data-id="${esc(v.key)}" ${sel.has(v.key) ? 'checked' : ''}> ${fd(v.s.date)} ${t12(v.s.arrive)}–${t12(v.s.depart)} · ${v.dist} m away · <a href="${esc(mapUrl(v.s.pos[0], v.s.pos[1], v.s.pid))}" target=_blank rel=noopener>map</a></label>`).join('') || '<small>No visits.</small>'}</div>${V_.length > 120 ? '<small>Showing the 120 most recent visits.</small>' : ''}
+ <input id=sp_name placeholder="Name for the new destination"><input id=sp_purpose placeholder="Default business purpose (optional)" value="${esc(d.purpose || '')}">
+ <small>Legs already created for the selected visits are re-evaluated: unapproved ones are removed, and approved ones are reopened for review. Reported legs never change. New legs for the new destination are created for you to review.</small>
+ <div class=row><button class=pri data-act=dsplitgo>Create new destination</button><button data-act=dsplitx>Cancel</button></div></div>`;
+}
+async function splitGo() {
+  const sp = UI.split, d = D(sp.dest), name = ($('#sp_name').value || '').trim();
+  const V_ = visitsOf(sp.dest).filter(v => sp.sel.includes(v.key));
+  if (!V_.length) return msg('Select at least one visit.', 1);
+  if (!name) return msg('Name the new destination.', 1);
+  if (ST.dests.some(x => x.status === 'approved' && x.name.toLowerCase() === name.toLowerCase())) return msg('A destination with that name already exists.', 1);
+  const all = visitsOf(sp.dest).length;
+  if (V_.length === all && !confirm('That is every visit to "' + d.name + '". The original will have no visits left. Continue?')) return;
+  const uniq = []; for (const v of V_) if (!uniq.some(p => p[0] === rnd(v.s.pos[0], 6) && p[1] === rnd(v.s.pos[1], 6))) uniq.push([rnd(v.s.pos[0], 6), rnd(v.s.pos[1], 6)]);
+  const lat = rnd(uniq.reduce((a, p) => a + p[0], 0) / uniq.length, 6), lng = rnd(uniq.reduce((a, p) => a + p[1], 0) / uniq.length, 6);
+  const nd = { id: uid('d'), name, address: '', lat, lng, placeIds: [...new Set(V_.map(v => v.s.pid).filter(Boolean))], pins: uniq.slice(0, 200), status: 'approved', approvedAt: new Date().toISOString(), purpose: ($('#sp_purpose').value || '').trim(), note: 'Split from ' + d.name, fav: false, splitFrom: d.id };
+  const selK = new Set(V_.map(v => v.key)), dragged = visitsOf(sp.dest).filter(v => !selK.has(v.key) && TMLegs.matchBest(ST.dests.concat(nd), v.s, ST.meta.matchM) === nd).length;
+  if (dragged && !confirm(dragged + ' visit' + (dragged > 1 ? 's' : '') + ' you did not select ' + (dragged > 1 ? 'are' : 'is') + ' within ' + TMLegs.PIN_M + ' m of the selected ones and would move to "' + name + '" too. The app cannot tell them apart by location. Continue anyway?')) return;
+  const r = await saveWithRecalc([{ s: 'dests', put: nd }, aud('dest-split', nd.id, name + ' split from ' + d.name + ' (' + V_.length + ' visits)', null, { from: d.id, visits: V_.length })]);
+  UI.split = null; msg('Created "' + name + '" from ' + V_.length + ' visits.' + (r.stats ? ' ' + r.stats.created + ' new legs for review; ' + r.stats.orphaned + ' legs on "' + d.name + '" re-evaluated.' : ''));
+}
+
 /* ---------- destinations ---------- */
-function matchDest(s) { for (const d of ST.dests) { if (d.status === 'merged') continue; if ((s.pid && d.placeIds.includes(s.pid)) || hav([d.lat, d.lng], s.pos) <= ST.meta.matchM) return d; } return null; }
+const matchDest = s => TMLegs.matchBest(ST.dests, s, ST.meta.matchM);
 function cands() {
   const by = {};
   for (const x of ST.exc) for (const s of x.stops) if (!matchDest(s)) { const k = s.pid || 'c' + s.pos.map(v => v.toFixed(3)); (by[k] = by[k] || []).push(s); }
   const cl = Object.values(by).map(a => ({ pids: a[0].pid ? [a[0].pid] : [], pos: a[0].pos, n: a.length, last: a.map(s => s.date).sort().pop() })).sort((a, b) => b.n - a.n), out = [];
-  for (const c of cl) { const m = out.find(o => hav(o.pos, c.pos) <= ST.meta.clusterM); if (m) { m.n += c.n; m.pids.push(...c.pids); if (c.last > m.last) m.last = c.last; } else out.push(c); }
+  for (const c of cl) { const m = out.find(o => hav(o.pos, c.pos) <= ST.meta.clusterM && (!c.pids.length || !o.pids.length || c.pids.some(p => o.pids.includes(p)))); if (m) { m.n += c.n; m.pids.push(...c.pids); if (c.last > m.last) m.last = c.last; } else out.push(c); }
   return out.map((c, i) => ({ ...c, i }));
 }
 
@@ -385,7 +418,7 @@ const cnt = (l, v) => `<div><small>${l}</small><b>${v}</b></div>`;
 function legCard(t, S) {
   const d = D(t.dest), c = calc(t, S), L = t.status === 'reported', dis = L ? 'disabled' : '', x = X(t.x), ev = t.evidence;
   const b = (s, l, k) => `<button data-act=st data-s=${s} data-id="${t.id}" ${k ? 'class=' + k : ''}>${l}</button>`;
-  const acts = L ? '<small>In a finalized report. Corrections need a new report.</small>' : (['suggested', 'review'].includes(t.status) ? b('confirmed', 'Approve', 'pri') + b('excluded', 'Exclude') : b('review', 'Reopen')) + (t.manual ? `<button data-act=mdel data-id="${t.id}">Delete</button>` : '');
+  const acts = L ? '<small>In a finalized report. Corrections need a new report.</small>' : (['suggested', 'review'].includes(t.status) ? b('confirmed', 'Approve', 'pri') + b('excluded', 'Exclude') : b('review', 'Reopen')) + (t.manual ? `<button data-act=mdel data-id="${t.id}">Delete</button>` : `<button data-act=dsplitleg data-id="${t.id}" title="This visit was a different place close by">Different place?</button>`);
   const imp = ST.imports.find(i => i.id === t.imp);
   const nm = id => id === 'home' || !id ? 'Home' : D(id).name, route = nm(t.from || (t.dir === 'out' ? 'home' : t.dir === 'chain' ? t.fromDest : t.dest)) + ' → ' + nm(t.to || (t.dir === 'ret' ? 'home' : t.dest)), from = t.dir === 'chain' ? D(t.fromDest).name : '';
   const banners = [];
@@ -438,7 +471,7 @@ function vDest() {
   const S = stats(), C = cands(), vis = {};
   for (const x of ST.exc) for (const s of x.stops) { const d = matchDest(s); if (d) (vis[d.id] = vis[d.id] || []).push(s.date); }
   const ap = ST.dests.filter(d => d.status === 'approved').sort((a, b) => b.fav - a.fav || (vis[b.id] || []).length - (vis[a.id] || []).length);
-  return `<h2>Destinations</h2><p class=dim>Only approved destinations produce reimbursement legs. Timeline exports places by coordinates, so use the verify link to read the name from Google Maps, then type it here.</p>
+  return `<h2>Destinations</h2>${UI.split ? splitPanel() : ''}<p class=dim>Only approved destinations produce reimbursement legs. Timeline exports places by coordinates, so use the verify link to read the name from Google Maps, then type it here.</p>
  <h3>Approved (${ap.length})</h3>${ap.map(d => {
     const o = S[d.id + '|out'], r = S[d.id + '|ret'], v = vis[d.id] || [];
     return `<article class=card><div class=row><input data-f=dname data-id="${d.id}" value="${esc(d.name)}"><button data-act=fav data-id="${d.id}" title=Favorite>${d.fav ? '★' : '☆'}</button></div>
@@ -446,7 +479,7 @@ function vDest() {
   <div class=row><label>Latitude<input data-f=dlat data-id="${d.id}" value="${d.lat}"></label><label>Longitude<input data-f=dlng data-id="${d.id}" value="${d.lng}"></label></div>
   <div class=nums>${num('Shortest out', o && o.min)}${num('Shortest return', r && r.min)}${num('Average out', o && o.avg)}${num('Median out', o && o.med)}${cnt('Visits', v.length)}${cnt('Qualifying', (o ? o.n : 0) + '/' + (r ? r.n : 0))}</div>
   <small>Last visit ${fd(v.slice().sort().pop())}. ${(o && o.n < 2) || (r && r.n < 2) ? 'Some baselines are preliminary until two trips qualify.' : ''}</small>
-  <div class=row><a href="${esc(mapUrl(d.lat, d.lng, d.placeIds[0]))}" target=_blank rel=noopener>Verify on Google Maps</a><select data-f=dmerge data-id="${d.id}"><option value="">Merge into…</option>${ap.filter(y => y.id !== d.id).map(y => `<option value="${y.id}">${esc(y.name)}</option>`).join('')}</select><button data-act=dexcl data-id="${d.id}">Remove approval</button></div></article>`;
+  <div class=row><a href="${esc(mapUrl(d.lat, d.lng, d.placeIds[0]))}" target=_blank rel=noopener>Verify on Google Maps</a><select data-f=dmerge data-id="${d.id}"><option value="">Merge into…</option>${ap.filter(y => y.id !== d.id).map(y => `<option value="${y.id}">${esc(y.name)}</option>`).join('')}</select><button data-act=dsplit data-id="${d.id}">Split visits…</button><button data-act=dexcl data-id="${d.id}">Remove approval</button></div></article>`;
   }).join('') || '<p class=dim>None yet. Approve places from the queue below.</p>'}
  <h3>Places found in your Timeline (${C.length})</h3>${C.slice(0, UI.cl).map(c => `<article class=card data-i="${c.i}"><div class=row><b>${c.n} visit${c.n > 1 ? 's' : ''}</b><small>last ${fd(c.last)}</small><a href="${esc(mapUrl(c.pos[0], c.pos[1], c.pids[0]))}" target=_blank rel=noopener>Verify on Google Maps</a></div>
   <input data-r=name placeholder="Name this place"><input data-r=purpose placeholder="Default business purpose"><div class=row><button class=pri data-act=dapp data-id="${c.i}">Approve destination</button><button data-act=dnot data-id="${c.i}">Not a destination</button></div></article>`).join('') || '<p class=dim>No unreviewed places. Import a Timeline file to find more.</p>'}${C.length > UI.cl ? '<button data-act=morec>Show more places</button>' : ''}`;
@@ -466,7 +499,7 @@ async function dnot(b) {
 async function dmerge(id, to) {
   const s = D(id), t = D(to);
   if (!to || !confirm('Merge "' + s.name + '" into "' + t.name + '"? Its legs move to the merged destination.')) return render();
-  const ops = [{ s: 'dests', put: Object.assign({}, t, { placeIds: [...new Set([...t.placeIds, ...s.placeIds])] }) }, { s: 'dests', put: Object.assign({}, s, { status: 'merged', mergedInto: to }) }, aud('dest-merge', id, s.name + ' into ' + t.name)];
+  const ops = [{ s: 'dests', put: Object.assign({}, t, { placeIds: [...new Set([...t.placeIds, ...s.placeIds])], pins: [...(t.pins || []), ...(s.pins || []), [s.lat, s.lng]].slice(-200) }) }, { s: 'dests', put: Object.assign({}, s, { status: 'merged', mergedInto: to }) }, aud('dest-merge', id, s.name + ' into ' + t.name)];
   const keys = new Set(ST.trips.filter(x => x.dest === to).map(x => x.key));
   for (const x of ST.trips.filter(x => x.dest === id)) {
     const nk = x.key.replace('|' + id + '|', '|' + to + '|'), dup = keys.has(nk) && x.status !== 'reported';
@@ -708,6 +741,7 @@ ${S('3. Export Timeline from your phone (Android)', `<p>Exporting is done from t
 ${S('4. First-time setup in this app', `<ol><li><b>Install the app</b> (optional but recommended). iPhone: Share, then <b>Add to Home Screen</b>. Android/Chrome: menu, then <b>Install app</b>. Desktop Chrome or Edge: the install icon in the address bar.</li><li>Go to <b>Home</b> and import your first Timeline file (section 5). The app detects your home location from the file.</li><li><b>Set or confirm home.</b> If you have not imported yet, the Home tab asks you to set home: tap <b>Use my current location</b> while you are at home (allow location when your browser asks), or paste coordinates copied from Google Maps, or type an address and tap <b>Open address in Google Maps</b> to find it and copy its coordinates. Then tap <b>Save home</b>. After an import, check the detected location (the link opens it in Google Maps) and tap <b>Confirm home</b>. Nothing can be approved until home is confirmed. You can change home later under Settings.</li><li>Open <b>Settings</b> and check the <b>mileage rates</b> (IRS rates are preloaded by date), the rate schedule (IRS or Employer), the mileage basis (actual or shortest recorded) and the decimal places. Add an Employer rate if Springbrook uses its own.</li><li>Optionally enter the email recipient and your own address for CC under <b>Email draft</b>.</li></ol>`)}
 ${S('5. Import a Timeline file', `<ol><li>Go to <b>Home</b>, tap <b>Choose Timeline.json</b> and pick the exported file.</li><li>A progress box appears. You can tap <b>Cancel import</b> at any time; nothing is saved unless the import finishes.</li><li>When it finishes you will see a summary: new outings, outings updated with more complete data, outings already on file, and conflicts to review. Skipped or invalid records are counted in the <b>Import history</b> on Home.</li></ol><p><b>Importing more than once is safe.</b> Re-importing the same file adds nothing, and importing overlapping date ranges merges them without duplicates. If a newer export disagrees with data you already approved, the app keeps your approved data and shows a conflict you can resolve.</p><p><b>If you get an error</b> saying the file is truncated or incomplete, the download did not finish: export it again. A message about an older format means you need the on-device export from the phone app.</p>`)}
 ${S('6. Approve destinations (Places tab)', `<p>Timeline lists places by coordinates, not names, and the app never sends them to Google, so you name them yourself.</p><ol><li>Open <b>Places</b>. Under <b>Places found in your Timeline</b> the most visited places are listed first.</li><li>Tap <b>Verify on Google Maps</b> to see the place and read its name.</li><li>Type the customer name, optionally a default business purpose, and tap <b>Approve destination</b>. Tap <b>Not a destination</b> for places like gas stations or your own workplace.</li><li>Approving a destination creates its trip legs for review. You can later rename it, add an address or notes, fix its coordinates, mark favorites, merge duplicates, or remove approval.</li></ol>`)}
+${S('6a. Two places close together', `<p>If you visited a place near an approved destination that is not the same place, split it out so it gets its own name and its own legs.</p><ol><li>On a leg under <b>Trips</b>, tap <b>Different place?</b> (or on <b>Places</b>, open the destination and tap <b>Split visits…</b>).</li><li>Tick the visits that were really the other place. The list shows each visit's date and how far it was from the saved spot; use the map link to check.</li><li>Type the new name and tap <b>Create new destination</b>.</li></ol><p>The app then re-sorts every visit, so each goes to the nearest destination. Legs already made for the moved visits are re-evaluated: unapproved ones disappear and approved ones are reopened for review. Finalized reports never change. Future imports keep sending those visits to the new destination. To undo, use <b>Merge into…</b> on the new destination. If places are still being grouped together, lower <b>Destination match distance</b> in Settings.</p>`)}
 ${S('7. Review trips (Trips tab)', `<p>Each trip is split into <b>legs</b>, and each leg shows its route (for example <i>Home → Acme</i>, <i>Acme → Home</i>).</p><ul><li><b>Outbound</b>: home to the first approved destination. <b>Return</b>: the last approved destination to home. <b>Between destinations</b>: one approved destination to the next. Between-destination legs are <u>never</u> counted unless you tick the box saying the trip started at the previous destination.</li><li><b>Evidence</b> (tap to expand) shows the drives that make up the leg.</li><li>Confidence is <b>high</b>, <b>medium</b> or <b>low</b>. Low-confidence legs ask you to confirm before approving.</li><li>A <b>tentative</b> leg means the Timeline has no matching drive (for example the customer rode with another driver, or the phone missed it). Tick <b>I confirm this leg actually happened</b> only if it did.</li></ul><p><b>To approve a leg:</b> tick <b>The eligible Springbrook customer was a passenger</b>, check or correct <b>Verified miles</b> if needed, add a <b>Business purpose</b> and comments, then tap <b>Approve</b>. Use <b>Exclude</b> for trips that do not qualify. Each outbound and each return leg is approved separately.</p><p><b>Other controls:</b> <b>Reported miles (adjust)</b> overrides the miles that go on the report while keeping the actual miles on record. <b>Estimate: use outbound miles</b> is available on return legs when no drive was recorded; it is labeled as an estimate. A <b>Detour reason</b> is requested when a trip is much longer than your shortest recorded route to the same place.</p><p><b>Filters</b> across the top: To review, Missing leg, Need passenger, Conflicts, Confirmed, Excluded, Reported, Manually verified, All. <b>Bulk</b> buttons set a purpose, exclude, or approve many legs at once; bulk approval only applies to high-confidence legs with passenger already confirmed and no warnings.</p><p><b>Conflicts:</b> an orange box means newer Timeline data differs from what you have. Choose <b>Use newer data</b> or <b>Keep existing</b>, or <b>Use Timeline value / Keep my approved value</b> for a changed mileage.</p>`)}
 ${S('7a. Add a drive Timeline missed (manual drive)', `<p>If Timeline did not record a real drive, add it yourself so it can still be reviewed and reported.</p><ol><li>On <b>Trips</b>, tap <b>+ Add missing drive</b> (or open the Calendar, tap a day, and use <b>Add missing drive on this day</b>).</li><li>Choose the <b>date</b>, the <b>approved destination</b> and the <b>direction</b>: Outbound (Home to destination), Return (destination to Home), or Between destinations (also pick the starting destination).</li><li>Enter the <b>miles driven</b>. Get this from Google Maps (the route you actually drove) or your odometer, not a guess. Times are optional.</li><li>Pick the <b>vehicle</b>, add the <b>business purpose</b>, and explain <b>why Timeline missed it</b> (required, and saved in the audit history).</li><li>Tap <b>Add drive</b>. It appears as a <b>Manual</b> leg under To review. Approve it like any other leg; the passenger confirmation still applies.</li></ol><p>Manual drives are labeled "Manually added" in the Mileage source column of reports, are never overwritten or removed by a later Timeline import, and can be deleted until they are in a finalized report. If a leg for the same date and destination already exists, the app asks you to confirm so you do not enter a drive twice.</p>`)}
 ${S('7b. Calendar view', `<p>On <b>Trips</b>, tap <b>Calendar</b> to see a month at a time. Each day shows how many legs and miles it has, colored by status: amber needs review, green approved, gray already reported, red has a conflict. Hatched days have <b>no Timeline data imported</b>, so a blank day there may just mean you have not imported that period or Timeline was off, not that you did not drive.</p><p>Tap a day to see and approve its legs, or to add a missing drive. Use Prev, Next and Today to move between months. The box under the calendar totals the month's approved miles and estimate.</p>`)}
@@ -732,6 +766,9 @@ async function render() {
 const go = (v, f) => { UI.view = v; if (f) UI.filter = f; UI.lim = 40; render(); scrollTo(0, 0); };
 const guard = fn => async (...a) => { try { return await fn(...a); } catch (e) { toast('Could not save: ' + (e && e.message ? e.message : e) + ' Nothing was changed.', 1); try { render(); } catch (_) { /* ignore */ } } };
 const A = {
+  dsplit: b => { UI.split = { dest: b.dataset.id, sel: [] }; render(); setTimeout(() => { const f = $('#splitpanel'); if (f) f.scrollIntoView({ block: 'start' }); }, 50); },
+  dsplitx: () => { UI.split = null; render(); }, dsplitgo: splitGo,
+  dsplitleg: b => { const t = T(b.dataset.id), x = X(t.x); if (!x) return; const sel = []; x.stops.forEach((s, i) => { const m = matchDest(s); if (m && m.id === t.dest) sel.push(stopKey(x, i)); }); UI.split = { dest: t.dest, sel }; UI.view = 'dest'; render(); scrollTo(0, 0); },
   tview: b => { UI.tview = b.dataset.id; render(); },
   adrv: b => { UI.adding = { date: b.dataset.id || UI.day || today() }; render(); setTimeout(() => { const f = $('#addform'); if (f) f.scrollIntoView({ block: 'start' }); }, 50); },
   adrvcancel: () => { UI.adding = null; render(); }, adrvsave: addDrive,
@@ -822,6 +859,7 @@ const H = {
   daddr: e => edit(D(e.dataset.id), 'dests', 'address', e.value.trim(), 'address'), dpurpose: e => edit(D(e.dataset.id), 'dests', 'purpose', e.value.trim(), 'default purpose'), dnote: e => edit(D(e.dataset.id), 'dests', 'note', e.value.trim(), 'notes'),
   dmerge: e => dmerge(e.dataset.id, e.value), dlat: dcoord, dlng: dcoord,
   hpaste: e => { const c = ll(e.value); if (!c) { msg('Could not read those coordinates. Paste them as "latitude, longitude", for example 42.126059, -75.948441.', 1); return; } $('#hlat').value = c[0]; $('#hlng').value = c[1]; e.value = ''; const o = $('#hgeo'); if (o) o.textContent = 'Coordinates entered. Tap Save home.'; },
+  splitsel: e => { const s = new Set(UI.split.sel); e.checked ? s.add(e.dataset.id) : s.delete(e.dataset.id); UI.split.sel = [...s]; },
   tveh: TF('vehicle', e => e.value || null, 'vehicle'),
   vname: async e => { const n = e.value.trim(); if (!n || n.length > 60 || ST.meta.vehicles.some(v => v.id !== e.dataset.id && v.name.toLowerCase() === n.toLowerCase())) { msg('Vehicle names must be 1 to 60 characters and unique.', 1); return; } await setMeta({ vehicles: ST.meta.vehicles.map(v => v.id === e.dataset.id ? { ...v, name: n } : v) }, 'vehicle renamed'); render(); },
   pass: TF('pass', e => e.checked, 'passenger confirmation'),
