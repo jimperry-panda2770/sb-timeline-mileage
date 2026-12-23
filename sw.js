@@ -1,4 +1,4 @@
-const C='timeline-mileage-v16',F=['./','index.html','app.js','parser.js','legs.js','validate.js','manifest.webmanifest','icon-192.png','icon-512.png'];
+const C='timeline-mileage-v17',F=['./','index.html','app.js','parser.js','legs.js','validate.js','manifest.webmanifest','icon-192.png','icon-512.png'];
 /* Network first: when online you always get the newest files (and the cache is refreshed); offline, the cached copy is used. */
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('timeline-mileage-')&&x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
