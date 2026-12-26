@@ -3,13 +3,16 @@
 self.APP = {
   id: 'timeline-mileage',
   name: 'Timeline Mileage',
-  version: '18.0.0',
+  version: '18.0.1',
   url: 'https://jimperry-panda2770.github.io/sb-timeline-mileage/',
   // The address that receives feedback. It can only add feedback, never show it.
   inbox: 'https://script.google.com/macros/s/AKfycbxWFeZYZ_jLXmRfDBljal0DpfrA0Yle0DkfC4VlBH9cVe7kCep90bylw1IdiAhgvQhCvg/exec',
   // The page that lists all the apps. Credits links to it.
   more: 'https://jimperry-panda2770.github.io/app-list/',
   notes: [
+    { version: '18.0.1', date: 'December 26, 2026', main: 'A clearer read aloud button.', items: [
+      'The read aloud button is now a letter A with sound waves, so it doesn\u2019t look like a volume switch.'
+    ] },
     { version: '18.0.0', date: 'December 26, 2026', main: 'Shorter screens, six themes, search and star ratings.', items: [
       'Settings is a short list now. Each setting opens on its own screen.',
       'Home, Places and Reports are shorter, with the details one tap away.',

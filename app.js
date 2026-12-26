@@ -973,7 +973,7 @@ const HELP = {
   charts: ['Charts', ['Charts use approved and reported legs only.', '<b>Show as a table</b> gives the same numbers as text.', 'All amounts are estimates. Your employer or client decides what it pays.']],
   settings: ['Settings', ['<b>Home</b> is where your mileage is measured from.', '<b>Mileage rates</b> are applied by travel date. Add an Employer rate if yours differs from the IRS rate, then select it under <b>Reimbursement policy</b>.', 'You can have the app ask you to confirm something on each trip, for example that a customer was with you.', '<b>Back up</b> regularly. Your data is only on this device.']]
 };
-const READ = `<button type=button class=rd data-do=read aria-label="Read this aloud">${Kit.icon('speak')}</button>`;
+const READ = `<button type=button class=rd data-do=read aria-label="Read this aloud">${Kit.icon('aloud')}</button>`;
 const PRIVACY = ['Privacy', ['Your Timeline file is read on this device and never sent. Your trips, places and reports are saved only here. There are no accounts, ads or tracking.', 'Tapping a Google Maps link opens that spot in Google Maps, so Google sees which place you looked up.', 'If you send feedback, it includes your stars, your comment and the app’s version, but not your name or email. Leave out addresses and customer names.']];
 const UPDATES = ['Installing and updates', ['<button class="btn" type="button" data-do="install">Put it on your phone</button>', 'When there’s an update, a message says which version you have, which one is ready and the main change. It installs only when you tap Update now, and your data stays as it is.']];
 /* ---------- themes, text size, the More menu and sharing ---------- */
@@ -988,7 +988,7 @@ Object.assign(Kit.ACTIONS, {
 });
 APP.careful = 'Please leave out addresses and customer names.';
 APP.invite = 'Try Timeline Mileage. It turns your Google Maps Timeline into a mileage report.';
-APP.thanks = 'With thanks to Google Maps Timeline for travel history, and the IRS for its published mileage rates. This app isn’t connected with Google or the IRS.';
+APP.thanks = 'With thanks to Google Maps Timeline for travel history, and the IRS for its published mileage rates. This app isn’t connected with Google or the IRS. Read aloud icon by Microsoft, from Fluent System Icons.';
 function openSheet(title, html, buttons) {
   const d = $('#sheet');
   if (!d.open) d.from = document.activeElement;
