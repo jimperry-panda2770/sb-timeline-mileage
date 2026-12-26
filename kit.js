@@ -15,7 +15,7 @@ const ICONS = {
 // The read aloud icon is from Fluent System Icons, copyright (c) Microsoft Corporation, used under the MIT License: https://github.com/microsoft/fluentui-system-icons
 const icon = (n, slash) => `<svg class="ico${n === 'more' ? ' fat' : ''}" viewBox="0 0 24 24" aria-hidden="true"><path${n === 'aloud' ? ' fill="currentColor" stroke="none"' : ''} d="${ICONS[n]}${slash ? ICONS.off : ''}"/></svg>`;
 const sheet = $('#ksheet'), say = t => { $('#ksay').textContent = ''; setTimeout(() => { $('#ksay').textContent = t; }, 60); };
-let toastT = 0; const toast = t => { const e = $('#ktoast') || $('#toast'); e.textContent = t; e.className = 'on'; clearTimeout(toastT); toastT = setTimeout(() => { e.className = ''; }, 4500); };
+let toastT = 0; const toast = t => { if (Working.on) { Working.done(t); return; } const e = $('#ktoast') || $('#toast'); e.textContent = t; e.className = 'on'; clearTimeout(toastT); toastT = setTimeout(() => { e.className = ''; }, 4500); };
 const ACTIONS = {}; let onClose = null;
 
 /* ---------- Sheets ---------- */
@@ -64,7 +64,7 @@ ACTIONS.feedback = () => {
     const box = store.get('outbox') || []; box.push({ app: APP.id, id: newId(), phone: phoneId(), version: APP.version, stars: stars === had ? 0 : stars, kind: comment ? d.get('kind') : 'Rating', comment, admin: !!self.IS_ADMIN });
     if (!store.set('outbox', box.slice(-20))) { $('.err', f).textContent = 'This phone wouldn’t save it. Check that private browsing is off.'; return; }
     if (stars) store.set('stars', stars);
-    $('.main', f).disabled = true; $('.main', f).textContent = 'Sending…'; const left = await sendBox(); close(); toast(left ? 'Saved. It will be sent later, by itself.' : 'Sent. Thank you!');
+    Working.show('Sending…'); const left = await sendBox(); close(); Working.done(left ? 'Saved. It will be sent later, by itself.' : 'Sent. Thank you!');
   };
 };
 let sending = null;
@@ -120,8 +120,8 @@ function banner() {
   u.innerHTML = `<div class="up"><p><b>Update ready: ${APP.version} to ${esc(ready.app.version)}</b><br>${esc(n[0]?.main || 'Small fixes.')}</p><div><button class="btn main" type="button" data-do="update">Update now</button><button class="btn" type="button" data-do="news">What’s new</button><button class="btn" type="button" data-do="later">Later</button></div></div>`;
 }
 ACTIONS.later = () => { $('#update').innerHTML = ''; };
-ACTIONS.update = b => { wanted = true; b.disabled = true; b.textContent = 'Updating…'; const w = reg?.waiting; if (w) w.postMessage('update'); else location.reload(); setTimeout(() => location.reload(), 6000); };
-ACTIONS.check = async b => { b.disabled = true; b.textContent = 'Checking…'; try { await reg.update(); await new Promise(ok => setTimeout(ok, 2500)); } catch { toast('Couldn’t check. Try again with a signal.'); } if (!ready) { b.disabled = false; b.textContent = reg?.installing ? 'Downloading the update…' : 'You have the latest version'; } };
+ACTIONS.update = b => { wanted = true; b.disabled = true; Working.show('Updating…'); const w = reg?.waiting; if (w) w.postMessage('update'); else location.reload(); setTimeout(() => location.reload(), 6000); };
+ACTIONS.check = async b => { b.disabled = true; Working.show('Checking for updates…'); let missed = false; try { await reg.update(); await new Promise(ok => setTimeout(ok, 2500)); } catch { missed = true; } b.disabled = false; if (missed) Working.fail('Couldn’t check. Try again with a signal.'); else Working.done(ready ? 'An update is ready.' : reg.installing ? 'An update is on its way. A message will say when it’s ready.' : 'You have the latest version.'); };
 async function found(w) {
   const app = await new Promise(ok => { const c = new MessageChannel(); c.port1.onmessage = e => ok(e.data); w.postMessage('about', [c.port2]); setTimeout(() => ok(null), 3000); });
   if (!app) return; if (app.version === APP.version) { w.postMessage('update'); return; }

@@ -1,0 +1,14 @@
+/* The message shown while the app is working. The same file is in every app. */
+dialog.working { width: max-content; max-width: min(24rem, calc(100% - 2rem)); height: max-content; max-height: none; margin: auto; padding: 1.1em 1.4em; border: 3px solid var(--go); border-radius: 16px; background: var(--p); color: var(--i); overflow: visible; text-align: left; box-shadow: 0 8px 30px #0006; }
+dialog.working[open] { display: grid; grid-template-columns: auto auto; align-items: center; justify-content: center; gap: .8em; }
+dialog.working::backdrop { background: #0008; }
+dialog.working p { margin: 0; padding: 0; color: inherit; font-size: 1.15em; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; outline: none; }
+dialog.working .pic { display: grid; place-items: center; width: 2.1em; height: 2.1em; border-radius: 50%; }
+dialog.working .pic svg { width: 1.5em; height: 1.5em; }
+dialog.working[data-look=on] .pic { border: 4px solid color-mix(in srgb, var(--i) 25%, transparent); border-top-color: var(--go); animation: working 1s linear infinite; }
+dialog.working[data-look=done] .pic { background: var(--go); color: var(--on, var(--p)); }
+dialog.working[data-look=fail] .pic { border: 3px solid var(--i); color: var(--i); }
+dialog.working button { grid-column: 1 / -1; min-height: 3rem; padding: .5em 1em; border: 0; border-radius: 12px; background: var(--go); color: var(--on, var(--p)); font: inherit; font-weight: 700; cursor: pointer; }
+dialog.working button[hidden] { display: none; }
+@keyframes working { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { dialog.working[data-look=on] .pic { animation: working 1s steps(1) infinite; border-style: dotted; } }

@@ -131,7 +131,7 @@ function applyOps(ops) {
     else a.length = 0;
   }
 }
-async function save(ops) { await DB.batch(ops); applyOps(ops); }
+async function save(ops) { UI.wrote = true; await DB.batch(ops); applyOps(ops); }
 async function editMany(o, store, patch, desc) {
   const before = {}, after = {}; let diff = false;
   for (const k of Object.keys(patch)) { before[k] = o[k]; after[k] = patch[k]; if (JSON.stringify(o[k]) !== JSON.stringify(patch[k])) diff = true; }
@@ -397,8 +397,9 @@ const busy = {
   hide() { $('#busy').hidden = true; for (const e of document.querySelectorAll('header,main,nav')) e.inert = false; if (busy.from && busy.from.isConnected) busy.from.focus(); }
 };
 function setStatus(text, bad) { UI.status = text ? { text, bad: !!bad } : null; toast(text || '', bad); render(); }
-function toast(t, bad) { const m = $('#toast'); if (!m) return; m.textContent = t; m.className = t ? (bad ? 'bad show' : 'show') : ''; clearTimeout(toast.t); if (t) toast.t = setTimeout(() => { m.className = ''; m.textContent = ''; }, bad ? 20000 : 9000); }
+function toast(t, bad) { if (t) UI.told = true; if (t && Working.on) { if (bad) Working.fail(t); else Working.done(t); return; } const m = $('#toast'); if (!m) return; m.textContent = t; m.className = t ? (bad ? 'bad show' : 'show') : ''; clearTimeout(toast.t); if (t) toast.t = setTimeout(() => { m.className = ''; m.textContent = ''; }, bad ? 20000 : 9000); }
 const msg = (t, bad) => {
+  UI.told = true;
   const e = $('#sheet') && $('#sheet').open ? $('#sheet .wmsg') : null; // the page behind an open dialog is out of reach
   if (e) { e.textContent = t; e.classList.toggle('bad', !!bad); } else toast(t, bad);
   render(!!bad);
@@ -737,7 +738,7 @@ async function shareOrSave(name, txt, share) {
   if (share) {
     try {
       const f = new File([txt], name, { type: 'application/json' });
-      if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: 'Timeline Mileage backup' }); return 'shared'; }
+      if (navigator.canShare && navigator.canShare({ files: [f] })) { if (Working.on) Working.off(); await navigator.share({ files: [f], title: 'Timeline Mileage backup' }); return 'shared'; }
     } catch (e) { if (e && e.name === 'AbortError') return 'cancel'; }
   }
   dl(name, txt, 'application/json'); return 'saved';
@@ -1108,7 +1109,14 @@ async function render(keepAll) {
   document.title = TITLES[UI.view] + ' - Timeline Mileage';
 }
 const go = async (v, f) => { if ($('#sheet').open) { $('#sheet').from = null; $('#sheet').close(); } Kit.hush(); UI.view = v; UI.set = ''; if (f) UI.filter = f; UI.lim = 40; await render(); scrollTo(0, 0); const h = $('#main h1'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } };
-const guard = fn => async (...a) => { try { return await fn(...a); } catch (e) { toast('Could not save: ' + (e && e.message ? e.message : e) + ' Nothing was changed.', 1); try { render(); } catch (_) { /* ignore */ } } };
+// Every button and field goes through here. If saving takes a moment, a message covers the screen until it's finished. Nothing is saved without saying so.
+const SLOW = { rmake: 'Making the report…', rx: 'Making the file…', backup: 'Making the backup…', backupe: 'Making the backup…', bknow: 'Making the backup…', restore: 'Bringing back the backup…', recalc: 'Recalculating…', aexp: 'Making the file…' };
+const SAID = { confirmed: 'Leg approved.', excluded: 'Leg excluded.', suggested: 'Back in your review list.', review: 'Back in your review list.' };
+const guard = (fn, name) => async (...a) => {
+  const own = !/import$/.test(name || ''); let over = false; UI.wrote = UI.told = false; // an import has its own message
+  if (own) setTimeout(() => { if (!over && (SLOW[name] || UI.wrote) && !Working.on) Working.show(SLOW[name] || 'Saving…'); }, 120);
+  try { const r = await fn(...a); if (own && UI.wrote && !UI.told && !($('#sheet') && $('#sheet').open)) toast(name === 'st' && SAID[a[0].dataset.s] || 'Saved.'); return r; } catch (e) { toast('Could not save: ' + (e && e.message ? e.message : e) + ' Nothing was changed.', 1); try { render(); } catch (_) { /* ignore */ } } finally { over = true; if (own && Working.on) Working.off(); }
+};
 async function saveHome(p) {
   const M = ST.meta, la = $('#' + p + 'lat').value.trim(), ln = $('#' + p + 'lng').value.trim(), a = la === '' ? NaN : Number(la), b = ln === '' ? NaN : Number(ln);
   if (!Number.isFinite(a) || a < -90 || a > 90) return msg(la ? 'Latitude must be a number between -90 and 90 (you entered "' + la + '").' : 'Enter your home location first. Use your current location, or paste coordinates.', 1);
@@ -1256,10 +1264,10 @@ const H = {
 };
 for (const k of ['basis', 'rateType']) H[k] = async e => { await setMeta({ [k]: e.value }, k); render(); };
 for (const k of Object.keys(V.RANGES)) H[k] = async e => { const er = V.checkSetting(k, e.value); if (er) { msg(er, 1); return; } await setMeta({ [k]: Number(e.value) }, k); render(); };
-document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b && A[b.dataset.act] && !b.disabled) guard(A[b.dataset.act])(b); });
+document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b && A[b.dataset.act] && !b.disabled) guard(A[b.dataset.act], b.dataset.act)(b); });
 // Searches follow along while typing.
 let findT = 0; document.addEventListener('input', e => { const f = e.target.dataset && e.target.dataset.f; if (!['q', 'dq', 'rq'].includes(f)) return; UI[f] = e.target.value; UI.lim = 40; clearTimeout(findT); findT = setTimeout(async () => { await render(); const n = $('#main [data-f=' + f + ']'); if (n) { n.focus({ preventScroll: true }); try { n.setSelectionRange(n.value.length, n.value.length); } catch (x) { /* fine */ } speak(f === 'q' ? shown().length + ' legs shown' : $('#main').querySelectorAll('article').length + ' shown'); } }, 250); });
-document.addEventListener('change', e => { if (e.target.name === 'wrate') $('#wemp').hidden = e.target.value !== 'Employer'; const f = e.target.dataset && e.target.dataset.f; if (f && H[f]) guard(H[f])(e.target); });
+document.addEventListener('change', e => { if (e.target.name === 'wrate') $('#wemp').hidden = e.target.value !== 'Employer'; const f = e.target.dataset && e.target.dataset.f; if (f && H[f]) guard(H[f], f)(e.target); });
 if (typeof document !== 'undefined' && document.getElementById) {
   (async () => {
     try {
