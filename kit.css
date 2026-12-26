@@ -1,5 +1,5 @@
 /* Looks for the shared parts in kit.js. The game's own colors are passed in here. */
-#ksheet, #update, #ktoast { --p: var(--card); --i: var(--ink); --s: var(--dim); --r: var(--line); --e: var(--edge); --go: var(--acc); --on: var(--accI); --k: var(--acc); --onk: var(--accI); font: 400 1rem/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; text-align: left; }
+#ksheet, #update, #ktoast, dialog.working { --p: var(--card); --i: var(--ink); --s: var(--dim); --r: var(--line); --e: var(--edge); --go: var(--acc); --on: var(--accI); --k: var(--acc); --onk: var(--accI); font: 400 1rem/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; text-align: left; }
 /* Resets and pieces for games that bring no styles of their own for these */
 #ksheet button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; padding: 0; min-height: 0; touch-action: manipulation; }
 #ksheet { touch-action: pan-y; -webkit-user-select: text; } #ksheet .body { touch-action: pan-y; } #ksheet * { box-sizing: border-box; min-width: 0; }
