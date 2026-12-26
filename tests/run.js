@@ -141,12 +141,11 @@ const live = r => r.puts.filter(t => t.status !== 'excluded');
     ok(L.matchBest([d1, d2b], samePid, 150).id === 'b', 'with the same place id on both, the pinned location decides');
     ok(L.matchBest([d1, d2], { pos: [43, -76], pid: null }, 150) === null, 'a far visit matches nothing'); }
   { const fs = require('fs'), path = require('path'), rd = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
-    const av = /APP_VERSION = '(\d+)'/.exec(rd('app.js')), sv = /timeline-mileage-v(\d+)/.exec(rd('sw.js'));
-    ok(av && sv && av[1] === sv[1], 'sw.js cache version and APP_VERSION match (run: node tests/bump.js N)');
-    ok(/README/.test('README') && new RegExp('v' + (av && av[1])).test(rd('README.md')), 'README names the current version');
-    ok(/fetch\(r,\{cache:'no-cache'\}\)/.test(rd('sw.js')), 'service worker is network first');
-    const idx = rd('index.html'); for (const f of ['app.js', 'parser.js', 'legs.js', 'validate.js']) ok(idx.includes(f), f + ' is loaded by index.html');
-    const swl = /F=\[([^\]]*)\]/.exec(rd('sw.js'))[1]; for (const f of ['index.html', 'app.js', 'parser.js', 'legs.js', 'validate.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png']) ok(swl.includes("'" + f + "'"), f + ' is in the offline cache list'); }
+    const av = /version: '([\d.]+)'/.exec(rd('version.js'));
+    ok(av, 'version.js names the current version'); ok(rd('README.md').includes('Version ' + av[1]), 'README names the current version');
+    ok(/importScripts\('version\.js'\)/.test(rd('sw.js')) && !/skipWaiting\(\)\)/.test(rd('sw.js')), 'the service worker takes its version from version.js and waits for a yes');
+    const idx = rd('index.html'); for (const f of ['version.js', 'kit.js', 'app.js', 'parser.js', 'legs.js', 'validate.js']) ok(idx.includes(f), f + ' is loaded by index.html');
+    const swl = /FILES = \[([^\]]*)\]/.exec(rd('sw.js'))[1]; for (const f of ['index.html', 'kit.css', 'kit.js', 'version.js', 'qr.svg', 'icon-180.png', 'app.js', 'parser.js', 'legs.js', 'validate.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png']) ok(swl.includes("'" + f + "'"), f + ' is in the offline cache list'); }
   console.log(pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);
 })();

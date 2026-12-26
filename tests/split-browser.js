@@ -12,7 +12,7 @@ const moved=await p.evaluate(async()=>{const main=ST.dests.find(d=>d.name==='Mai
  await save(ops);await recalcOps(viewAfter([]),{});return dates});
 console.log('simulated neighbor visits on',moved);
 // before the fix logic these were absorbed by Main (within 150 m)
-await p.click('nav button[data-id=settings]');await p.click('[data-act=recalc]');await p.waitForTimeout(700);
+await p.click('nav button[data-id=more]');await p.click('#ksheet [data-do=settings]');await p.click('[data-act=recalc]');await p.waitForTimeout(700);
 let d=await dump(p);const main=d.dests.find(x=>x.name==='Main');
 await p.click('nav button[data-id=dest]');await p.click('[data-act=dsplit]');await p.waitForTimeout(300);
 const labels=await p.locator('[data-f=splitsel]').evaluateAll(es=>es.map(e=>e.parentElement.textContent.trim()));

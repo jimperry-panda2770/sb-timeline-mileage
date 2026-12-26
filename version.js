@@ -1,0 +1,30 @@
+// The ONE file to change for every update: raise "version" and add a note at the TOP of the list. "main" is the one line people see first.
+// People see the newest note when an update is ready, and the whole list under More, then What's new.
+self.APP = {
+  id: 'timeline-mileage',
+  name: 'Timeline Mileage',
+  version: '18.0.0',
+  url: 'https://jimperry-panda2770.github.io/sb-timeline-mileage/',
+  // The address that receives feedback. It can only add feedback, never show it.
+  inbox: 'https://script.google.com/macros/s/AKfycbxWFeZYZ_jLXmRfDBljal0DpfrA0Yle0DkfC4VlBH9cVe7kCep90bylw1IdiAhgvQhCvg/exec',
+  // The page that lists all the apps. Credits links to it.
+  more: 'https://jimperry-panda2770.github.io/app-list/',
+  notes: [
+    { version: '18.0.0', date: 'December 26, 2026', main: 'Shorter screens, six themes, search and star ratings.', items: [
+      'Settings is a short list now. Each setting opens on its own screen.',
+      'Home, Places and Reports are shorter, with the details one tap away.',
+      'Search your places and past reports. Searches follow along as you type.',
+      'Six color themes, including Fantastic, in light and dark, plus four text sizes and high contrast.',
+      'Send feedback and a 1 to 5 star rating from the speech bubble at the top. No account, name or email needed.',
+      'Help has a search box that looks through every instruction, and shows the version at the top.',
+      'The speaker button reads any screen aloud.',
+      'A new More menu has Settings, Help, sharing, What’s new and Credits.',
+      'Updates now wait for you. A message shows your version, the new one and the main change.'
+    ] },
+    { version: '17.0.0', date: 'December 23, 2026', main: 'Help on every screen and a setup wizard.', items: [
+      'Help for each screen, a quick walkthrough and a setup wizard.',
+      'An optional question to confirm on each trip, for employers who only pay for certain ones.',
+      'Bigger buttons and text, stronger contrast, and better support for keyboards and screen readers.'
+    ] }
+  ]
+};

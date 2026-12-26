@@ -4,7 +4,7 @@ An installable, offline-capable web app (PWA) that reads a Google Maps Timeline 
 
 Mileage amounts are **estimates** for preparing a report. Your employer decides what it reimburses.
 
-## Files (10 files go in the repo root)
+## Files
 
 | File | Purpose |
 |---|---|
@@ -13,23 +13,23 @@ Mileage amounts are **estimates** for preparing a report. Your employer decides 
 | `parser.js` | Reads the Timeline file (also runs as the import worker) |
 | `legs.js` | Travel-leg model and import merging |
 | `validate.js` | Validation, backup checks, data upgrades |
-| `sw.js` | Offline support (service worker) |
-| `manifest.webmanifest` | Install information |
-| `icon-192.png`, `icon-512.png` | App icons |
-| `README.md` | This file |
+| `kit.js`, `kit.css` | Parts shared with the other apps: help, feedback, updates, sharing, read aloud |
+| `version.js` | Version number, what's-new notes and web addresses |
+| `sw.js` | Offline support and updates |
+| `manifest.webmanifest`, `icon-*.png` | Install information and icons |
+| `qr.svg` | The code people scan to open the app |
 
-Optional, not needed for the app to run: `REMEDIATION.md` (how each review item was addressed) and the `tests/` folder.
+Not needed for the app to run: `REMEDIATION.md` (how each review item was addressed) and the `tests` folder.
 
 ## Deploy (GitHub Pages)
-1. Upload the 10 files above to the root of the `sb-timeline-mileage` repository, replacing the old ones.
-2. Settings, Pages, Deploy from a branch, `main`, `/ (root)`.
-3. Open https://jimperry-panda2770.github.io/sb-timeline-mileage/ and install it.
-4. **Updating:** the app now loads the newest files whenever you are online (network first, with the saved copy used offline), so new versions arrive on the next open, and a bar offers a reload if an update appears while the app is open. Still bump the version on each release so installed copies refresh their offline copy and detect the update: run `node tests/bump.js 18` (currently v17), which changes the cache name in `sw.js` and the `APP_VERSION` line in `app.js` together. `node tests/run.js` fails if they ever disagree.
+1. Settings, Pages, Deploy from a branch, `main`, `/ (root)`.
+2. Open https://jimperry-panda2770.github.io/sb-timeline-mileage/ and install it.
+3. **Updating:** raise `version` in `version.js` and add a note at the top of the list. The app then shows the old and new version with the main change, and installs it when the person taps Update now.
 
 **Upgrading existing data:** the first launch of a new version upgrades your saved data in place without deleting anything, recalculates legs, and keeps your approvals. Anything that now differs from Timeline is flagged for review. Download a backup (Settings) before updating anyway.
 
 ## Using the app
-The **Help** button at the top shows tips for the screen you are on, plus the full instructions, a quick walkthrough and the setup wizard. In short:
+The **question mark** at the top opens Help, with a search box, tips for the screen you are on, the full instructions, a quick walkthrough and the setup wizard. In short:
 1. Turn on Timeline in the Google Maps phone app and export it, ideally one quarter at a time.
 2. **Home:** import the file and confirm the detected home location.
 3. **Places:** name each place (use "Verify on Google Maps") and approve the customer destinations.
@@ -52,8 +52,13 @@ Google re-segments Timeline on each export, so overlapping files describe the sa
 ## Your data
 Everything is stored in this browser on this device. Clearing browser data or losing the device erases it, so download backups (an encrypted option is available). Browser storage is not encrypted and the app has no password lock, so protect the device with a screen lock.
 
+Feedback, if someone sends it, includes stars, a comment and the app's version, never a name, email or trip.
+
 ## Tests (optional)
-`node tests/run.js` runs the unit tests with no installs. The browser tests in `tests/` need Playwright and the sample Timeline files.
+`node tests/run.js` runs the unit tests with no installs. The browser tests in `tests/` need Playwright, a local server for this folder and sample Timeline files.
+
+## Credits
+Made by Jim Perry and Claude, an AI made by Anthropic. With thanks to Google Maps Timeline for travel history, and the IRS for its published mileage rates. This app isn't connected with Google or the IRS.
 
 ## Status
-Version 17. Adds help for each screen, a quick walkthrough, a setup wizard and an optional trip confirmation rule in place of employer-specific wording. Accessibility: visible labels on every field, larger buttons and text, calendar marks as well as colors, stronger contrast in light and dark mode, file pickers that work from the keyboard, and focus that stays in place when the screen updates. Tested in desktop Chrome with sample data; not yet tested with a phone screen reader.
+Version 18.0.0. See `version.js` for what changed. Tested in desktop Chrome with made-up data; not yet tested with a phone screen reader.
