@@ -32,7 +32,7 @@ await p.click('.tabs button:has-text("To review")');await p.waitForTimeout(200);
 await p.click('[data-act=bapp]');await p.waitForTimeout(800);
 d=await dump(p);const appr=d.trips.filter(x=>x.status==='confirmed').length;console.log('  approved after bulk approve:',appr);
 // back up now (headless has no share sheet, so it downloads)
-await p.click('nav button[data-id=settings]');await p.waitForTimeout(300);
+await p.click('nav button[data-id=more]');await p.click('#ksheet [data-do=settings]');await p.waitForTimeout(300);
 const [dl]=await Promise.all([p.waitForEvent('download'),p.click('[data-act=bknow]')]);
 ok(/timeline-mileage-backup-.*\.json$/.test(dl.suggestedFilename()),'Back up now downloads a backup ('+dl.suggestedFilename()+')');
 await p.waitForTimeout(500);d=await dump(p);ok(!!d.meta[0].lastBackup,'last backup date saved');
@@ -48,7 +48,7 @@ await p.selectOption('[data-f=remrep]','quarterly');await p.selectOption('[data-
 d=await dump(p);ok(d.meta[0].remind.report==='quarterly'&&d.meta[0].remind.backup===30,'reminder settings saved');
 await p.selectOption('[data-f=remrep]','off');await p.waitForTimeout(300);
 await p.click('nav button[data-id=home]');await p.waitForTimeout(300);ok(!/not in a report yet/.test(await txt(p)),'report reminder off hides it');
-await p.click('nav button[data-id=settings]');await p.selectOption('[data-f=remrep]','monthly');
+await p.click('nav button[data-id=more]');await p.click('#ksheet [data-do=settings]');await p.selectOption('[data-f=remrep]','monthly');
 // charts
 await p.click('nav button[data-id=home]');await p.waitForTimeout(200);await p.click('[data-act=go][data-id=charts]');await p.waitForTimeout(500);
 const svg=await p.locator('svg.chart').count(),rects=await p.locator('svg.chart rect').count();
@@ -79,7 +79,7 @@ ok(await p.locator('#upd').isHidden(),'no update banner when current');
 await p.route('**/app.js',r=>r.fulfill({status:200,contentType:'text/javascript',body:"const APP_VERSION = '99';"}));
 await p.evaluate(()=>checkUpdate());await p.waitForTimeout(300);ok(await p.locator('#upd').isVisible(),'update banner appears when a newer version is served');
 await p.unroute('**/app.js');
-await p.evaluate(()=>{document.querySelector('#upd').hidden=true});await p.click('nav button[data-id=settings]');await p.waitForTimeout(300);await p.click('[data-act=chkupd]');await p.waitForTimeout(800);
+await p.evaluate(()=>{document.querySelector('#upd').hidden=true});await p.click('nav button[data-id=more]');await p.click('#ksheet [data-do=settings]');await p.waitForTimeout(300);await p.click('[data-act=chkupd]');await p.waitForTimeout(800);
 ok(/latest version \(16\)/.test(await p.locator('#toast').innerText()),'manual check reports up to date');
 console.log('errors',errs);
 // service worker: network first + offline

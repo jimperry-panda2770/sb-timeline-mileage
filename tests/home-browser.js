@@ -18,5 +18,5 @@ ok(!/Set your home/.test(await p.locator('#main').innerText()),'prompt disappear
 // denied permission message
 const c2=await b.newContext({serviceWorkers:'block'});const q=await c2.newPage();await q.goto('http://localhost:8101/');await q.waitForTimeout(500);await q.click('[data-act=hgeo]');await q.waitForTimeout(800);console.log('  denied:',await q.locator('#hgeo').innerText());
 // settings with no home
-await q.click('nav button[data-id=settings]');await q.waitForTimeout(300);ok(await q.locator('[data-act=hgeo]').count()===1,'Settings also offers the tools when no home is set');
+await q.click('nav button[data-id=more]');await p.click('#ksheet [data-do=settings]');await q.waitForTimeout(300);ok(await q.locator('[data-act=hgeo]').count()===1,'Settings also offers the tools when no home is set');
 console.log('errors',errs);await b.close()})();

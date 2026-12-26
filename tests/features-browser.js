@@ -10,7 +10,7 @@ await p.click('nav button[data-id=dest]');
 for(let i=0;i<2;i++){const c=p.locator('[data-act=dapp]').first();await c.locator('xpath=ancestor::article').locator('[data-r=name]').fill('Dest '+i);await c.click();await p.waitForTimeout(400)}
 await p.click('nav button[data-id=home]');await p.click('[data-act=hok]');await p.waitForTimeout(300);
 // vehicles
-await p.click('nav button[data-id=settings]');await p.waitForTimeout(300);
+await p.click('nav button[data-id=more]');await p.click('#ksheet [data-do=settings]');await p.waitForTimeout(300);
 ok(await p.locator('[data-f=vname]').count()===1,'one default vehicle exists');
 await p.fill('#vnew','2021 Honda CR-V');await p.click('[data-act=vadd]');await p.waitForTimeout(300);
 await p.fill('#vnew','2021 honda cr-v');await p.click('[data-act=vadd]');await p.waitForTimeout(300);
@@ -27,7 +27,7 @@ await p.fill('#md_date','2026-12-10');await p.selectOption('#md_dir','ret');awai
 await p.click('[data-act=adrvsave]');await p.waitForTimeout(500);
 d=await dump(p);const m=d.trips.filter(t=>t.manual);ok(m.length===1&&m[0].manualMi===12.4&&m[0].dir==='ret'&&m[0].vehicle===v2&&m[0].to==='home'&&m[0].status==='review','manual drive saved with correct fields');
 // survives recalculation
-await p.click('nav button[data-id=settings]');await p.click('[data-act=recalc]');await p.waitForTimeout(600);
+await p.click('nav button[data-id=more]');await p.click('#ksheet [data-do=settings]');await p.click('[data-act=recalc]');await p.waitForTimeout(600);
 d=await dump(p);ok(d.trips.some(t=>t.manual&&t.status==='review'),'manual drive survives a recalculation');
 // approve it
 await p.click('nav button[data-id=trips]');await p.waitForTimeout(300);
@@ -57,13 +57,13 @@ await p.selectOption('[data-f=tpl]','Detailed Reimbursement');await p.waitForTim
 const [dl]=await Promise.all([p.waitForEvent('download'),p.click('[data-act=rmake]')]);await dl.saveAs('feat.xlsx');await p.waitForTimeout(600);
 d=await dump(p);const r=d.reports[0];ok(r&&r.rows.some(x=>x.src==='Manually added')&&r.rows.every(x=>x.vehicle==='2021 Honda CR-V'||x.vehicle==='My vehicle'),'report rows carry vehicle name and manual source');
 // backup roundtrip
-await p.click('nav button[data-id=settings]');const [bk]=await Promise.all([p.waitForEvent('download'),p.click('[data-act=backup]')]);const good=fs.readFileSync(await bk.path(),'utf8');fs.writeFileSync('feat_good.json',good);
+await p.click('nav button[data-id=more]');await p.click('#ksheet [data-do=settings]');const [bk]=await Promise.all([p.waitForEvent('download'),p.click('[data-act=backup]')]);const good=fs.readFileSync(await bk.path(),'utf8');fs.writeFileSync('feat_good.json',good);
 const o=JSON.parse(good);o.trips.find(t=>t.manual).vehicle='ghost';fs.writeFileSync('feat_bad.json',JSON.stringify(o));
 await p.setInputFiles('input[data-f=restore]','feat_bad.json');await p.waitForTimeout(500);ok(/rejected/.test(await p.locator('#toast').innerText()),'backup with unknown vehicle rejected');
 await p.evaluate(async()=>{await DB.batch([{s:'trips',del:ST.trips.find(t=>t.manual).id}])});
 await p.setInputFiles('input[data-f=restore]','feat_good.json');await p.waitForTimeout(1500);
 d=await dump(p);ok(d.trips.some(t=>t.manual)&&d.meta[0].vehicles.length===2,'restore brings back manual drive and vehicles');
 // vehicle delete moves legs
-await p.click('nav button[data-id=settings]');await p.waitForTimeout(300);
+await p.click('nav button[data-id=more]');await p.click('#ksheet [data-do=settings]');await p.waitForTimeout(300);
 await p.locator('[data-act=vdef]').first().click().catch(()=>{});await p.waitForTimeout(300);
 console.log('errors',errs);await b.close()})().catch(e=>{console.error(e);process.exit(1)});

@@ -46,7 +46,7 @@ ok(await p.locator('[data-act=rmake]').isDisabled(),'no eligible legs left, so a
 const dupRes=await p.evaluate(async(rp)=>{const x=JSON.parse(JSON.stringify(rp));x.id='rdup';try{await DB.finalize(x,[]);return 'created'}catch(e){return e.message}},r);
 ok(/already in report/.test(dupRes),'finalize re-checks inside tx and rejects reported trip: '+dupRes.slice(0,80));
 // backup + restore
-const [bk]=await Promise.all([p.waitForEvent('download'),(async()=>{await p.click('nav button[data-id=settings]');await p.click('[data-act=backup]')})()]);
+const [bk]=await Promise.all([p.waitForEvent('download'),(async()=>{await p.click('nav button[data-id=more]');await p.click('#ksheet [data-do=settings]');await p.click('[data-act=backup]')})()]);
 const bpath=await bk.path();const good=fs.readFileSync(bpath,'utf8');fs.writeFileSync('good.json',good);
 const bad=(name,fn)=>{const o=JSON.parse(good);fn(o);fs.writeFileSync(name,JSON.stringify(o))};
 bad('bad_orphan.json',o=>{o.trips[0].dest='nope'});bad('bad_rep.json',o=>{o.reports[0].rows[0].tripId='zzz'});bad('bad_ver.json',o=>{o.v=99});bad('bad_range.json',o=>{o.meta[0].dec=9});bad('bad_coord.json',o=>{o.dests[0].lat=500});
