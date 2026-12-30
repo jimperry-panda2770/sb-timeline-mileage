@@ -1,0 +1,12 @@
+/* Looks for Vote on ideas. The same file is in every app that has it. The colors come from the app: the first name is from kit.css, the second from apps without it. */
+:root :is(#sheet, #ksheet) .seg.vtabs { display: grid; grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; border: 2px solid var(--e, var(--edge)); border-radius: 12px; overflow: clip; }
+:root :is(#sheet, #ksheet) .seg.vtabs label { position: relative; padding: .2rem .15rem; min-height: 2.9rem; border: 0; text-align: center; line-height: 1.15; font-size: min(1em, 5.2vw); } :root :is(#sheet, #ksheet) .seg.vtabs label + label { border-left: 2px solid var(--e, var(--edge)); }
+:is(#sheet, #ksheet) .vote { display: grid; gap: .6rem; } :is(#sheet, #ksheet) .vote > * { margin: 0; } :is(#sheet, #ksheet) .vote h3 { margin: .2rem 0 -.6rem; font-size: 1.05em; font-weight: 700; color: var(--s, var(--soft)); }
+:is(#sheet, #ksheet) .vote ul { list-style: none; margin: 0; padding: 0; display: grid; border: 0; }
+:is(#sheet, #ksheet) .idea { display: flex; align-items: center; gap: .8rem; margin: 0; padding: .55rem 0; border: 0; border-bottom: 1px solid var(--r, var(--rule)); } :is(#sheet, #ksheet) .idea:last-child { border-bottom: 0; } :is(#sheet, #ksheet) .idea > div { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+:is(#sheet, #ksheet) .idea h4 { margin: 0; font: inherit; font-weight: 700; } :is(#sheet, #ksheet) .idea p { margin: 0; font-weight: 400; }
+:is(#sheet, #ksheet) .thumbs { display: flex; gap: .4rem; flex: none; } :is(#sheet, #ksheet) .thumbs button { width: min(3rem, 56px); height: min(3rem, 56px); min-height: 0; padding: 0; margin: 0; display: grid; place-items: center; border: 2px solid var(--e, var(--edge)); border-radius: 12px; background: none; color: inherit; cursor: pointer; }
+:is(#sheet, #ksheet) .thumbs .ico { background: none; color: inherit; width: 1.6rem; height: 1.6rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; } :is(#sheet, #ksheet) .thumbs .down { transform: rotate(180deg); }
+:is(#sheet, #ksheet) .thumbs [aria-pressed=true] { background: var(--k, var(--go)); border-color: var(--k, var(--go)); color: var(--onk, var(--on-go)); } :is(#sheet, #ksheet) .thumbs [aria-pressed=true] .ico { fill: currentColor; }
+:is(#sheet, #ksheet) .vote .btn { width: 100%; min-height: 3rem; }
+@media (forced-colors: active) { :is(#sheet, #ksheet) .thumbs [aria-pressed=true] { outline: 3px solid Highlight; } }
