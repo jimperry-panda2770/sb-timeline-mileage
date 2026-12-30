@@ -14,6 +14,7 @@ Mileage amounts are **estimates** for preparing a report. Your employer decides 
 | `legs.js` | Travel-leg model and import merging |
 | `validate.js` | Validation, backup checks, data upgrades |
 | `kit.js`, `kit.css` | Parts shared with the other apps: help, feedback, updates, sharing, read aloud |
+| `vote.js`, `vote.css` | Vote on ideas. The list comes from the App Feedback script. The same in every app that has it |
 | `version.js` | Version number, what's-new notes and web addresses |
 | `sw.js` | Offline support and updates |
 | `manifest.webmanifest`, `icon-*.png` | Install information and icons |
@@ -61,4 +62,4 @@ Feedback, if someone sends it, includes stars, a comment and the app's version, 
 Made by Jim Perry and Claude, an AI made by Anthropic. With thanks to Google Maps Timeline for travel history, and the IRS for its published mileage rates. This app isn't connected with Google or the IRS.
 
 ## Status
-Version 18.2.0. See `version.js` for what changed. Tested in desktop Chrome with made-up data; not yet tested with a phone screen reader.
+Version 18.3.0. See `version.js` for what changed. Tested in desktop Chrome with made-up data; not yet tested with a phone screen reader.
