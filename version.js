@@ -3,13 +3,18 @@
 self.APP = {
   id: 'timeline-mileage',
   name: 'Timeline Mileage',
-  version: '18.2.0',
+  version: '18.3.0',
   url: 'https://jimperry-panda2770.github.io/sb-timeline-mileage/',
-  // The address that receives feedback. It can only add feedback, never show it.
+  // The address that receives feedback. It adds feedback and votes, and gives back only the ideas chosen for the voting list.
   inbox: 'https://script.google.com/macros/s/AKfycbxWFeZYZ_jLXmRfDBljal0DpfrA0Yle0DkfC4VlBH9cVe7kCep90bylw1IdiAhgvQhCvg/exec',
   // The page that lists all the apps. The menu and About this app link to it.
   more: 'https://jimperry-panda2770.github.io/app-list/',
   notes: [
+    { version: '18.3.0', date: 'December 30, 2026', main: 'Vote on what comes next.', items: [
+      'Vote on ideas, under More: give a thumbs up or a thumbs down to ideas for the app. You have only a few thumbs up, so pick the ones you want most.',
+      'The same screen shows what’s planned and what’s already here. The list can change every Sunday.',
+      'Votes send your thumbs and a random number for your phone, so each phone counts once. No name or email.'
+    ] },
     { version: '18.2.0', date: 'December 29, 2026', main: 'Feedback has a plain Comment choice.', items: [
       'Under Feedback, choose Comment when it isn’t an idea, a problem or a question.'
     ] },
