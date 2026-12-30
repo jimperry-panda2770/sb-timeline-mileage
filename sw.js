@@ -1,7 +1,7 @@
 // Keeps the app working without a signal, and holds an update back until the person says yes.
 importScripts('version.js');
 const PREFIX = APP.id + '-', CACHE = PREFIX + APP.version;
-const FILES = ['./', 'index.html', 'kit.css', 'version.js', 'working.js', 'working.css', 'kit.js', 'parser.js', 'legs.js', 'validate.js', 'app.js', 'qr.svg', 'manifest.webmanifest',
+const FILES = ['./', 'index.html', 'kit.css', 'version.js', 'working.js', 'working.css', 'vote.js', 'vote.css', 'kit.js', 'parser.js', 'legs.js', 'validate.js', 'app.js', 'qr.svg', 'manifest.webmanifest',
   'icon-180.png', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => e.waitUntil(
