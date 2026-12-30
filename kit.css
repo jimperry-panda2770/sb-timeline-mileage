@@ -38,3 +38,5 @@ html[data-text=xl] #ksheet div.seg, html[data-text=xxl] #ksheet .seg { display: 
 #ksheet .looks .sw-road i { background: linear-gradient(#3f3d2e 0 38%, #f6f5ec 0 72%, #ffd84d 0); }
 #ksheet .looks .sw-graphite i { background: linear-gradient(#3a444c 0 38%, #f2f3f4 0 72%, #c3ced6 0); }
 #ksheet .two { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; margin-bottom: .4rem; }
+/* The four kinds of feedback sit two by two, so the words fit at every text size */
+#ksheet fieldset.seg:has([name=kind]) { display: grid; grid-template-columns: 1fr 1fr; } #ksheet fieldset.seg:has([name=kind]) legend { grid-column: 1/-1; } #ksheet fieldset.seg:has([name=kind]) label { border: 2px solid var(--e); margin: 0 -2px -2px 0; }
