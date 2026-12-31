@@ -154,7 +154,7 @@
     o.trips.forEach(t => { if (t.status === 'reported' && t.reportId && ids.reports.has(t.reportId) && inReport.get(t.id) !== t.reportId) E('trip ' + t.id + ': marked reported but is not in report ' + t.reportId + '.'); });
     if (o.meta.length !== 1 || o.meta[0].id !== 'settings') E('Settings: expected exactly one settings record.');
     else {
-      const m = o.v === 2 ? upgradeMeta(o.meta[0], {}) : o.meta[0];
+      const m = o.v === 2 ? upgradeMeta(o.meta[0], { legGapMin: 90 }) : o.meta[0]; // version 2 had no gap setting yet
       validateSettings(Object.assign({ dec: 1, detourPct: 15, anomalyPct: 20, clusterM: 500, matchM: 150, legGapMin: 90, basis: 'actual', rateType: 'IRS' }, m)).forEach(e => E('Settings: ' + e));
     }
     const counts = {}; for (const n of STORES) counts[n] = (o[n] || []).length;
