@@ -7,6 +7,25 @@ Use these headings when they apply: Added, Changed, Fixed, Removed, Security, **
 
 Versions up to 18.3.0 were copied from `version.js` when this file was started.
 
+## [18.3.1] - 2026-12-31
+
+### Fixed
+- Tables scroll inside their own frame. Before, an open table stretched the page on phones and tablets, and taps on the bottom menu landed on what was under it.
+- The Reload buttons work. The security policy blocked the way they were written.
+- Hidden choices no longer make the Feedback and Colors and text sheets slide sideways.
+- Theme names, Walkthrough in Help and long headings fit with the largest words and wide letters. Headings that open are 44 pixels tall.
+- A damaged look setting with a name such as "constructor" falls back to Green.
+
+### Changed
+- The example coordinates are a well-known landmark.
+
+### Security
+- The numbers of records, and counts from an import, are protected before they go into the page. A backup that was changed on purpose could put its own parts there.
+
+### Saved data
+- Backups of version 2 are accepted without the visit-to-drive gap, which didn't exist yet.
+- The upgrade from database version 2 or 3 keeps the question about each trip on, as it was meant to. The first test version's trips are only put aside. **These two correct old upgrade steps.** People who already upgraded see no change, and the current shape is the same.
+
 ## [18.3.0] - 2026-12-30
 
 ### Changed
