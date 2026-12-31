@@ -19,13 +19,22 @@ Mileage amounts are **estimates** for preparing a report. Your employer decides 
 | `sw.js` | Offline support and updates |
 | `manifest.webmanifest`, `icon-*.png` | Install information and icons |
 | `qr.svg` | The code people scan to open the app |
+| `working.js`, `working.css` | The message while something is being saved or sent. The same in every app |
+| `CHANGELOG.md`, `CLAUDE.md`, `docs/`, `scripts/`, `tests/`, `.github/`, `.claude/` | Notes, rules, guides and checks. Never downloaded by people |
+| `REMEDIATION.md` | How each item of an early review was addressed |
 
-Not needed for the app to run: `REMEDIATION.md` (how each review item was addressed) and the `tests` folder.
+## Changing the app
 
-## Deploy (GitHub Pages)
-1. Settings, Pages, Deploy from a branch, `main`, `/ (root)`.
-2. Open https://jimperry-panda2770.github.io/sb-timeline-mileage/ and install it.
-3. **Updating:** raise `version` in `version.js` and add a note at the top of the list. The app then shows the old and new version with the main change, and installs it when the person taps Update now.
+Never change `main` directly: it is what people use. Make a branch, change the version in `version.js` and `CHANGELOG.md`, and open a pull request. The checks run by themselves. Merging publishes the app. The rules are in [CLAUDE.md](CLAUDE.md).
+
+```
+npm ci            # once, to get the test tools
+npm run checks    # quick checks
+npm test          # everything
+npm start         # open the app on this computer
+```
+
+Nothing has to be built. How it works is in [docs/how-it-works.md](docs/how-it-works.md), and testing in [docs/testing.md](docs/testing.md).
 
 **Upgrading existing data:** the first launch of a new version upgrades your saved data in place without deleting anything, recalculates legs, and keeps your approvals. Anything that now differs from Timeline is flagged for review. Download a backup (Settings) before updating anyway.
 
@@ -54,9 +63,6 @@ Google re-segments Timeline on each export, so overlapping files describe the sa
 Everything is stored in this browser on this device. Clearing browser data or losing the device erases it, so download backups (an encrypted option is available). Browser storage is not encrypted and the app has no password lock, so protect the device with a screen lock.
 
 Feedback, if someone sends it, includes stars, a comment and the app's version, never a name, email or trip.
-
-## Tests (optional)
-`node tests/run.js` runs the unit tests with no installs. The browser tests in `tests/` need Playwright, a local server for this folder and sample Timeline files.
 
 ## Credits
 Made by Jim Perry and Claude, an AI made by Anthropic. With thanks to Google Maps Timeline for travel history, and the IRS for its published mileage rates. This app isn't connected with Google or the IRS.

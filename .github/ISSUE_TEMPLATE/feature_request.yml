@@ -1,0 +1,21 @@
+name: Feature request
+description: Suggest something new or better
+title: 'Idea: '
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes: { label: 'What would this help with?', description: 'The problem matters more than the solution.' }
+    validations: { required: true }
+  - type: textarea
+    id: idea
+    attributes: { label: 'What would you like it to do?' }
+    validations: { required: true }
+  - type: checkboxes
+    id: effects
+    attributes:
+      label: Would it
+      options: [{ label: 'Save new information, or change how it is saved' }, { label: Send information anywhere outside the device }, { label: Need a sign-in or a new permission }, { label: Suit our other apps too }]
+  - type: textarea
+    id: more
+    attributes: { label: 'Anything else?' }
