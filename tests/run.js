@@ -64,7 +64,7 @@ const live = r => r.puts.filter(t => t.status !== 'excluded');
 }
 // 7. Parser: classification and coordinate safety
 {
-  ok(P.ll('42.1260592°, -75.9484406°') && P.ll('42.1260592°, -75.9484406°')[0] === 42.1260592, 'parses a valid coordinate string');
+  ok(P.ll('40.6892474°, -74.0445404°') && P.ll('40.6892474°, -74.0445404°')[0] === 40.6892474, 'parses a valid coordinate string');
   ok(P.ll('91°, 10°') == null && P.ll('10°, 181°') == null && P.ll('abc') == null && P.ll(null) == null && P.ll('NaN, 5') == null, 'rejects out-of-range or malformed coordinates');
   ok(P.hav([0, 0], [NaN, 0]) === Infinity && P.hav(null, [0, 0]) === Infinity, 'hav returns Infinity for invalid input');
   ok(Math.abs(P.hav([0, 0], [0, 1]) - 111195) < 300, 'hav distance sanity');

@@ -22,7 +22,7 @@ html[data-text=xl] #ksheet div.seg, html[data-text=xxl] #ksheet .seg { display: 
 #ksheet .soft { color: var(--s); } #ksheet .small { font-size: .9em; } #ksheet .center { text-align: center; }
 #ksheet #hl { display: grid; gap: .1rem; } #ksheet #hl > .btn { margin-bottom: .4rem; } #ksheet #hl h3 { margin-top: .7rem; }
 #ksheet .line { display: flex; align-items: center; gap: .9rem; width: 100%; min-height: 3.1rem; text-align: left; font-weight: 600; } #ksheet .line span { flex: 1; }
-#ksheet details { background: none; border: 0; border-bottom: 1px solid var(--r); border-radius: 0; } #ksheet summary { min-height: 2.7rem; padding: 0; justify-content: flex-start; gap: .7rem; } #ksheet summary::after { order: -1; width: .5rem; height: .5rem; border-width: 0 2.5px 2.5px 0; transform: rotate(-45deg); } #ksheet details[open] > summary::after { transform: rotate(45deg); } #ksheet details p { padding: 0 0 .6rem; } #ksheet details ul, #ksheet details ol { padding: 0 0 .4rem 1.3rem; } #ksheet li { margin-bottom: .3rem; }
+#ksheet details { background: none; border: 0; border-bottom: 1px solid var(--r); border-radius: 0; } #ksheet summary { min-height: 2.75rem; padding: 0; justify-content: flex-start; gap: .7rem; } #ksheet summary::after { order: -1; width: .5rem; height: .5rem; border-width: 0 2.5px 2.5px 0; transform: rotate(-45deg); } #ksheet details[open] > summary::after { transform: rotate(45deg); } #ksheet details p { padding: 0 0 .6rem; } #ksheet details ul, #ksheet details ol { padding: 0 0 .4rem 1.3rem; } #ksheet li { margin-bottom: .3rem; }
 #ksheet .ver { font-weight: 700; color: var(--s); } #ksheet .tag { padding: 0 .5rem; border-radius: 99px; background: var(--go); color: var(--on); font-size: .85em; } #ksheet .by { font-size: 1.15em; font-weight: 800; } #ksheet dt { font-weight: 700; } #ksheet dd { margin-bottom: .5rem; }
 #ksheet input[type=search], #ksheet textarea { width: 100%; min-height: 2.9rem; padding: .5rem .7rem; border: 2px solid var(--e); border-radius: 12px; background: var(--p); color: inherit; font: inherit; font-size: max(1em, 16px); }
 #ksheet .field { display: grid; gap: .3rem; font-weight: 700; } #ksheet .field .soft, #ksheet .field textarea { font-weight: 400; } #ksheet .err { color: light-dark(#a11212, #ffb0a6); font-weight: 700; } #ksheet .err:empty { display: none; }
@@ -40,3 +40,9 @@ html[data-text=xl] #ksheet div.seg, html[data-text=xxl] #ksheet .seg { display: 
 #ksheet .two { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; margin-bottom: .4rem; }
 /* The four kinds of feedback sit two by two, so the words fit at every text size */
 #ksheet fieldset.seg:has([name=kind]) { display: grid; grid-template-columns: 1fr 1fr; } #ksheet fieldset.seg:has([name=kind]) legend { grid-column: 1/-1; } #ksheet fieldset.seg:has([name=kind]) label { border: 2px solid var(--e); margin: 0 -2px -2px 0; }
+/* Hidden choices stay inside their tile, so a sheet can't slide sideways */
+#ksheet :is(.looks, .seg, .stars) input { width: 1.5rem; height: 1.5rem; min-height: 0; margin: 0; }
+/* A button that needs more than one line grows with its words, and so do the tiles */
+#ksheet .body { grid-auto-rows: max-content; }
+@media (max-width: 480px) { html:is([data-text=xl], [data-text=xxl]) #ksheet .looks { grid-template-columns: 1fr 1fr; } html[data-text=xxl] #ksheet .two { grid-template-columns: 1fr; } }
+@media (max-width: 360px) { html[data-text=xxl] #ksheet .looks label, html[data-text=xxl] #ksheet .seg label { padding-inline: 0; font-size: .82em; } #ksheet div.seg { display: grid; grid-template-columns: 1fr 1fr; } #ksheet div.seg label, #ksheet div.seg label + label { border: 2px solid var(--e); } }

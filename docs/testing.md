@@ -41,21 +41,7 @@ A new screen that shows words from people, files or a service belongs in `inject
 
 ## Known and not fixed yet
 
-The tests name these. Those in `app.spec.js`, `data.spec.js` and `injection.spec.js` are expected to fail, and start complaining as soon as they are fixed.
-
-- **The Reload buttons do nothing.** They show when the app can't open its information, or another copy is still open. The security policy blocks the way they were written.
-- **A backup made in the app's first days is refused,** because one setting didn't exist yet.
-- **An upgrade from the database before version 4 turns off the question about each trip.** It was meant to stay on.
-- **The numbers of records in a backup are put into the page without protection.** Someone would have to bring back a file that was changed on purpose. It could change how a page looks, but the security policy still stops any code.
-- **Opening a table on a phone or tablet stretches the page:** Preview the rows, Business miles by month, and Show as a table. The page then slides sideways, and the words on Finalize are off the screen. **On a phone, the menu at the bottom stops responding** until the table is closed, because taps land on what is under it. `app.spec.js` names this one.
-- **Feedback and Colors and text can slide sideways,** because of invisible controls.
-- **With the largest words on a phone,** theme names run past their tiles, Walkthrough in Help past its button, and on the smallest phones Reimbursement policy is too wide.
-- **On the smallest phones, where letters are wide,** "Standard" under Text size runs a few pixels past its button. GitHub's computers have such letters, so it shows there and not on every computer.
-- **Headings that open are 43 pixels tall.** Our rule is 44.
-
-One more was found by reading the code: the very first test version's trips are put aside when upgraded, but a copy without a place also stays in the list.
-
-If you find something and don't fix it, write it here, and give its test a clear name.
+Nothing that the tests know of. If you find something and don't fix it, write it here, and give its test a clear name.
 
 ## Which browser
 
