@@ -1,0 +1,26 @@
+{
+  "name": "sb-timeline-mileage",
+  "version": "18.3.0",
+  "private": true,
+  "description": "Checks and tests for Timeline Mileage. The app itself needs none of this.",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node scripts/serve.js",
+    "check:syntax": "node scripts/check-syntax.js",
+    "lint": "eslint . --max-warnings 0",
+    "check:pwa": "node scripts/check-pwa.js",
+    "check:kit": "node scripts/check-kit.js",
+    "check:production": "node scripts/check-production.js",
+    "test:unit": "node --test \"tests/unit/*.test.js\" && node tests/run.js",
+    "test:browser": "playwright test",
+    "checks": "npm run check:syntax && npm run lint && npm run check:pwa && npm run check:kit && npm run check:production && npm run test:unit",
+    "test": "npm run checks && npm run test:browser"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.63.0",
+    "eslint": "10.17.0"
+  }
+}

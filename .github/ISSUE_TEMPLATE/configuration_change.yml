@@ -1,0 +1,28 @@
+name: Configuration change
+description: Change a setting, web address, permission, workflow or outside service
+title: 'Configuration: '
+body:
+  - type: markdown
+    attributes:
+      value: Never put a password, key or token here. This page is public.
+  - type: dropdown
+    id: area
+    attributes: { label: 'What kind of setting?', options: [GitHub repository settings or rules, GitHub Pages or web address, Workflows or testing tools, Feedback address or Apps Script, Google sign-in, Content security policy, Something else] }
+    validations: { required: true }
+  - type: textarea
+    id: now
+    attributes: { label: 'How is it now?' }
+    validations: { required: true }
+  - type: textarea
+    id: next
+    attributes: { label: 'What should it be, and why?' }
+    validations: { required: true }
+  - type: textarea
+    id: undo
+    attributes: { label: 'How would we put it back?' }
+    validations: { required: true }
+  - type: checkboxes
+    id: approval
+    attributes:
+      label: Approval
+      options: [{ label: 'I understand that Jim has to approve this before anyone changes it', required: true }]
