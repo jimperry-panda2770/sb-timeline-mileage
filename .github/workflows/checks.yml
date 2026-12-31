@@ -1,0 +1,100 @@
+# Runs every check when a pull request is opened or changed, and again on main after a merge.
+# It can only read the repository. It never merges, approves, publishes or changes anything.
+name: Checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A newer push to the same branch stops the older run.
+concurrency:
+  group: checks-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quick:
+    name: Code and setup
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2 # the change, and main just before it
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install the testing tools
+        run: npm ci --ignore-scripts
+      - name: Syntax
+        run: npm run check:syntax
+      - name: Code mistakes (ESLint)
+        if: ${{ !cancelled() }}
+        run: npm run lint
+      - name: PWA setup, offline files, links and version
+        if: ${{ !cancelled() }}
+        run: npm run check:pwa
+        env:
+          # On a pull request, HEAD^1 is main. Used to check that the version was raised.
+          CHECK_BASE: ${{ github.event_name == 'pull_request' && 'HEAD^1' || '' }}
+      - name: The shared kit is the real one
+        if: ${{ !cancelled() }}
+        run: npm run check:kit -- --online
+        env:
+          CHECK_BASE: ${{ github.event_name == 'pull_request' && 'HEAD^1' || '' }}
+      - name: Ready for people to use
+        if: ${{ !cancelled() }}
+        run: npm run check:production
+      - name: Unit tests
+        if: ${{ !cancelled() }}
+        run: npm run test:unit
+
+  browser:
+    name: Browser (${{ matrix.project }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [chromium, phone] # both run in Chromium: a computer's size, and a phone's size with touch
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install the testing tools
+        run: npm ci --ignore-scripts
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Browser tests
+        run: npx playwright test --project=${{ matrix.project }}
+      - name: Keep the report when something fails
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: report-${{ matrix.project }}
+          path: playwright-report/
+          retention-days: 7
+
+  # One result that stands for all of them. Choose this one when protecting main.
+  all-checks:
+    name: All checks
+    if: always()
+    needs: [quick, browser]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Did everything pass?
+        run: test "$QUICK" = success && test "$BROWSER" = success
+        env:
+          QUICK: ${{ needs.quick.result }}
+          BROWSER: ${{ needs.browser.result }}

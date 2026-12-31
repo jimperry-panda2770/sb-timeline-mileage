@@ -1,0 +1,28 @@
+# Installed testing tools and test results
+node_modules/
+test-results/
+playwright-report/
+blob-report/
+coverage/
+
+# Secrets and private data. Never commit these.
+.env
+.env.*
+*.pem
+*.key
+*.p12
+client_secret*.json
+credentials*.json
+service-account*.json
+*-backup-*.json
+
+# Personal settings
+.claude/settings.local.json
+.vscode/
+.idea/
+
+# Files made by the computer
+.DS_Store
+Thumbs.db
+*.log
+*.tmp

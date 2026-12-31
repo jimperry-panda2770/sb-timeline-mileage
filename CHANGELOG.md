@@ -1,0 +1,63 @@
+# Changelog
+
+What changed in each version, for developers. People using the app see the notes in `version.js` instead.
+The newest version is first, and must match `version` in `version.js`. The checks fail if it doesn't.
+
+Use these headings when they apply: Added, Changed, Fixed, Removed, Security, **Saved data** (any change to what is stored, and how it is upgraded).
+
+Versions up to 18.3.0 were copied from `version.js` when this file was started.
+
+## [18.3.0] - 2026-12-30
+
+### Changed
+- Vote on ideas, under More: give a thumbs up or a thumbs down to ideas for the app. You have only a few thumbs up, so pick the ones you want most.
+- The same screen shows what’s planned and what’s already here. The list can change every Sunday.
+- Votes send your thumbs and a random number for your phone, so each phone counts once. No name or email.
+- For developers: rules, automatic checks and tests. No file that people download changed for this.
+
+## [18.2.0] - 2026-12-29
+
+### Changed
+- Under Feedback, choose Comment when it isn’t an idea, a problem or a question.
+
+## [18.1.1] - 2026-12-29
+
+### Changed
+- The feedback screen and Help now say that feedback includes a random number for your phone. It always did, and it isn’t your name or email.
+
+## [18.1.0] - 2026-12-26
+
+### Changed
+- Approving, excluding and changing settings now always say when they’re finished.
+- Reports, backups and recalculating show a message until they’re done, so an extra tap can’t do anything by mistake.
+
+## [18.0.2] - 2026-12-26
+
+### Changed
+- More of our apps is now its own choice in the menu. It opens the list of all our apps.
+- Credits is now called About this app. It still shows who made it.
+
+## [18.0.1] - 2026-12-26
+
+### Changed
+- The read aloud button is now a letter A with sound waves, so it doesn’t look like a volume switch.
+
+## [18.0.0] - 2026-12-26
+
+### Changed
+- Settings is a short list now. Each setting opens on its own screen.
+- Home, Places and Reports are shorter, with the details one tap away.
+- Search your places and past reports. Searches follow along as you type.
+- Six color themes, including Fantastic, in light and dark, plus four text sizes and high contrast.
+- Send feedback and a 1 to 5 star rating from the speech bubble at the top. No account, name or email needed.
+- Help has a search box that looks through every instruction, and shows the version at the top.
+- The speaker button reads any screen aloud.
+- A new More menu has Settings, Help, sharing, What’s new and Credits.
+- Updates now wait for you. A message shows your version, the new one and the main change.
+
+## [17.0.0] - 2026-12-23
+
+### Changed
+- Help for each screen, a quick walkthrough and a setup wizard.
+- An optional question to confirm on each trip, for employers who only pay for certain ones.
+- Bigger buttons and text, stronger contrast, and better support for keyboards and screen readers.

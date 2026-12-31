@@ -1,0 +1,1421 @@
+{
+ "audit": [
+  {
+   "id": "amykdupab45ecpy",
+   "ts": "2027-01-06T17:00:00.515Z",
+   "action": "import",
+   "ref": "imykdupa29vasid",
+   "desc": "Timeline.json: 5 outings (5 new, 0 updated, 0 conflicts)",
+   "before": null,
+   "after": {
+    "hash": "badd0c1496c2369b89ee06ca83b7967563785ed001883b7ffe2bcccbab1fa8d0",
+    "range": [
+     "2026-12-01",
+     "2026-12-12"
+    ],
+    "summary": {
+     "segments": 26,
+     "visits": 16,
+     "vehicle": 10,
+     "vehicleQuestionable": 0,
+     "otherActivity": 0,
+     "pathOnly": 0,
+     "skipped": {},
+     "skippedTotal": 0,
+     "warnings": []
+    }
+   }
+  },
+  {
+   "id": "amykdupl40bolap",
+   "ts": "2027-01-06T17:00:00.904Z",
+   "action": "home",
+   "ref": "settings",
+   "desc": "Home confirmed",
+   "before": [
+    40,
+    -100
+   ],
+   "after": [
+    40,
+    -100
+   ]
+  },
+  {
+   "id": "amykdupv86vn9hu",
+   "ts": "2027-01-06T17:00:01.268Z",
+   "action": "dest-approve",
+   "ref": "dmykdupv83hdet1",
+   "desc": "Acme",
+   "before": null,
+   "after": null
+  },
+  {
+   "id": "amykduq0g7xjb52",
+   "ts": "2027-01-06T17:00:01.456Z",
+   "action": "leg-superseded",
+   "ref": "Lmykdupv9wfjesn",
+   "desc": "Open leg no longer exists after re-evaluation",
+   "before": "suggested",
+   "after": "excluded"
+  },
+  {
+   "id": "amykduq0gbgflfc",
+   "ts": "2027-01-06T17:00:01.456Z",
+   "action": "dest-approve",
+   "ref": "dmykduq0gofptuz",
+   "desc": "Birch",
+   "before": null,
+   "after": null
+  },
+  {
+   "id": "amykduq0gd9v05h",
+   "ts": "2027-01-06T17:00:01.456Z",
+   "action": "tentative-created",
+   "ref": "Lmykduq0ggxgo17",
+   "desc": "Birch ret 2026-12-10: No matching Timeline vehicle activity was found for the drive home. The customer may have traveled with another driver, or the Timeline may not have captured it.",
+   "before": null,
+   "after": null
+  },
+  {
+   "id": "amykduq5xuinfhd",
+   "ts": "2027-01-06T17:00:01.653Z",
+   "action": "dest-set-aside",
+   "ref": "dmykduq5w3vgb8v",
+   "desc": "Corner shop set aside",
+   "before": null,
+   "after": null
+  },
+  {
+   "id": "amykduqg30j5a2t",
+   "ts": "2027-01-06T17:00:02.019Z",
+   "action": "edit",
+   "ref": "Lmykdupv9tpw6op",
+   "desc": "approved",
+   "before": {
+    "pass": false,
+    "status": "suggested"
+   },
+   "after": {
+    "pass": false,
+    "status": "confirmed"
+   }
+  },
+  {
+   "id": "amykduqkxd9corx",
+   "ts": "2027-01-06T17:00:02.193Z",
+   "action": "edit",
+   "ref": "Lmykdupv99i7gke",
+   "desc": "approved",
+   "before": {
+    "pass": false,
+    "status": "suggested"
+   },
+   "after": {
+    "pass": false,
+    "status": "confirmed"
+   }
+  },
+  {
+   "id": "amykduqqsw9y48x",
+   "ts": "2027-01-06T17:00:02.404Z",
+   "action": "edit",
+   "ref": "Lmykdupv9dsxncj",
+   "desc": "approved",
+   "before": {
+    "pass": false,
+    "status": "suggested"
+   },
+   "after": {
+    "pass": false,
+    "status": "confirmed"
+   }
+  },
+  {
+   "id": "amykduqwrn1dqun",
+   "ts": "2027-01-06T17:00:02.619Z",
+   "action": "edit",
+   "ref": "Lmykdupv9dpy03p",
+   "desc": "approved",
+   "before": {
+    "pass": false,
+    "status": "suggested"
+   },
+   "after": {
+    "pass": false,
+    "status": "confirmed"
+   }
+  },
+  {
+   "id": "amykdurj00r4imx",
+   "ts": "2027-01-06T17:00:03.420Z",
+   "action": "report-include",
+   "ref": "Lmykdupv9tpw6op",
+   "desc": "Included in Mileage 2026-12-01 to 2026-12-05",
+   "before": "confirmed",
+   "after": "reported"
+  },
+  {
+   "id": "amykdurj04ft5jy",
+   "ts": "2027-01-06T17:00:03.420Z",
+   "action": "report-include",
+   "ref": "Lmykdupv99i7gke",
+   "desc": "Included in Mileage 2026-12-01 to 2026-12-05",
+   "before": "confirmed",
+   "after": "reported"
+  },
+  {
+   "id": "amykdurj0x22buy",
+   "ts": "2027-01-06T17:00:03.420Z",
+   "action": "report-create",
+   "ref": "rmykdurj0rfzueb",
+   "desc": "Mileage 2026-12-01 to 2026-12-05 estimate $5.32",
+   "before": null,
+   "after": {
+    "legs": 2
+   }
+  }
+ ],
+ "dests": [
+  {
+   "id": "dmykdupv83hdet1",
+   "name": "Acme",
+   "address": "",
+   "lat": 40.05,
+   "lng": -100,
+   "placeIds": [
+    "acme-1"
+   ],
+   "status": "approved",
+   "approvedAt": "2027-01-06T17:00:01.268Z",
+   "purpose": "Visit",
+   "note": "",
+   "fav": false
+  },
+  {
+   "id": "dmykduq0gofptuz",
+   "name": "Birch",
+   "address": "",
+   "lat": 40.1,
+   "lng": -100,
+   "placeIds": [
+    "birch-1"
+   ],
+   "status": "approved",
+   "approvedAt": "2027-01-06T17:00:01.456Z",
+   "purpose": "Visit",
+   "note": "",
+   "fav": false
+  },
+  {
+   "id": "dmykduq5w3vgb8v",
+   "name": "Corner shop",
+   "lat": 40,
+   "lng": -99.95,
+   "placeIds": [
+    "shop-1"
+   ],
+   "pins": [
+    [
+     40,
+     -99.95
+    ]
+   ],
+   "status": "excluded",
+   "purpose": "",
+   "fav": false,
+   "setAsideAt": "2027-01-06T17:00:01.652Z"
+  }
+ ],
+ "exc": [
+  {
+   "hd": 1796130000000,
+   "ha": {
+    "t": 1796136300000,
+    "date": "2026-12-01"
+   },
+   "stops": [
+    {
+     "t0": 1796130900000,
+     "t1": 1796135400000,
+     "date": "2026-12-01",
+     "arrive": "08:15",
+     "depart": "09:30",
+     "pos": [
+      40.05,
+      -100
+     ],
+     "pid": "acme-1",
+     "prob": 0.9
+    }
+   ],
+   "acts": [
+    {
+     "t0": 1796130000000,
+     "t1": 1796130900000,
+     "d1": "2026-12-01",
+     "s": [
+      40,
+      -100
+     ],
+     "e": [
+      40.05,
+      -100
+     ],
+     "m": 5632.704,
+     "q": null
+    },
+    {
+     "t0": 1796135400000,
+     "t1": 1796136300000,
+     "d1": "2026-12-01",
+     "s": [
+      40.05,
+      -100
+     ],
+     "e": [
+      40,
+      -100
+     ],
+     "m": 5632.704,
+     "q": null
+    }
+   ],
+   "id": "x1796130000",
+   "imp": "imykdupa29vasid",
+   "prov": [
+    {
+     "imp": "imykdupa29vasid",
+     "at": "2027-01-06T17:00:00.508Z",
+     "action": "added"
+    }
+   ]
+  },
+  {
+   "hd": 1796734800000,
+   "ha": {
+    "t": 1796741100000,
+    "date": "2026-12-08"
+   },
+   "stops": [
+    {
+     "t0": 1796735700000,
+     "t1": 1796740200000,
+     "date": "2026-12-08",
+     "arrive": "08:15",
+     "depart": "09:30",
+     "pos": [
+      40.05,
+      -100
+     ],
+     "pid": "acme-1",
+     "prob": 0.9
+    }
+   ],
+   "acts": [
+    {
+     "t0": 1796734800000,
+     "t1": 1796735700000,
+     "d1": "2026-12-08",
+     "s": [
+      40,
+      -100
+     ],
+     "e": [
+      40.05,
+      -100
+     ],
+     "m": 5793.638400000001,
+     "q": null
+    },
+    {
+     "t0": 1796740200000,
+     "t1": 1796741100000,
+     "d1": "2026-12-08",
+     "s": [
+      40.05,
+      -100
+     ],
+     "e": [
+      40,
+      -100
+     ],
+     "m": 5471.7696,
+     "q": null
+    }
+   ],
+   "id": "x1796734800",
+   "imp": "imykdupa29vasid",
+   "prov": [
+    {
+     "imp": "imykdupa29vasid",
+     "at": "2027-01-06T17:00:00.508Z",
+     "action": "added"
+    }
+   ]
+  },
+  {
+   "hd": 1796821200000,
+   "ha": {
+    "t": 1796829900000,
+    "date": "2026-12-09"
+   },
+   "stops": [
+    {
+     "t0": 1796822100000,
+     "t1": 1796824800000,
+     "date": "2026-12-09",
+     "arrive": "08:15",
+     "depart": "09:00",
+     "pos": [
+      40.05,
+      -100
+     ],
+     "pid": "acme-1",
+     "prob": 0.9
+    },
+    {
+     "t0": 1796825520000,
+     "t1": 1796828400000,
+     "date": "2026-12-09",
+     "arrive": "09:12",
+     "depart": "10:00",
+     "pos": [
+      40.1,
+      -100
+     ],
+     "pid": "birch-1",
+     "prob": 0.9
+    }
+   ],
+   "acts": [
+    {
+     "t0": 1796821200000,
+     "t1": 1796822100000,
+     "d1": "2026-12-09",
+     "s": [
+      40,
+      -100
+     ],
+     "e": [
+      40.05,
+      -100
+     ],
+     "m": 5632.704,
+     "q": null
+    },
+    {
+     "t0": 1796824800000,
+     "t1": 1796825520000,
+     "d1": "2026-12-09",
+     "s": [
+      40.05,
+      -100
+     ],
+     "e": [
+      40.1,
+      -100
+     ],
+     "m": 5632.704,
+     "q": null
+    },
+    {
+     "t0": 1796828400000,
+     "t1": 1796829900000,
+     "d1": "2026-12-09",
+     "s": [
+      40.1,
+      -100
+     ],
+     "e": [
+      40,
+      -100
+     ],
+     "m": 11265.408,
+     "q": null
+    }
+   ],
+   "id": "x1796821200",
+   "imp": "imykdupa29vasid",
+   "prov": [
+    {
+     "imp": "imykdupa29vasid",
+     "at": "2027-01-06T17:00:00.508Z",
+     "action": "added"
+    }
+   ]
+  },
+  {
+   "hd": 1796907600000,
+   "ha": {
+    "t": 1796918400000,
+    "date": "2026-12-10"
+   },
+   "stops": [
+    {
+     "t0": 1796909100000,
+     "t1": 1796911200000,
+     "date": "2026-12-10",
+     "arrive": "08:25",
+     "depart": "09:00",
+     "pos": [
+      40.1,
+      -100
+     ],
+     "pid": "birch-1",
+     "prob": 0.9
+    }
+   ],
+   "acts": [
+    {
+     "t0": 1796907600000,
+     "t1": 1796909100000,
+     "d1": "2026-12-10",
+     "s": [
+      40,
+      -100
+     ],
+     "e": [
+      40.1,
+      -100
+     ],
+     "m": 11265.408,
+     "q": null
+    }
+   ],
+   "id": "x1796907600",
+   "imp": "imykdupa29vasid",
+   "prov": [
+    {
+     "imp": "imykdupa29vasid",
+     "at": "2027-01-06T17:00:00.508Z",
+     "action": "added"
+    }
+   ]
+  },
+  {
+   "hd": 1797080400000,
+   "ha": {
+    "t": 1797086700000,
+    "date": "2026-12-12"
+   },
+   "stops": [
+    {
+     "t0": 1797081300000,
+     "t1": 1797085800000,
+     "date": "2026-12-12",
+     "arrive": "08:15",
+     "depart": "09:30",
+     "pos": [
+      40,
+      -99.95
+     ],
+     "pid": "shop-1",
+     "prob": 0.9
+    }
+   ],
+   "acts": [
+    {
+     "t0": 1797080400000,
+     "t1": 1797081300000,
+     "d1": "2026-12-12",
+     "s": [
+      40,
+      -100
+     ],
+     "e": [
+      40,
+      -99.95
+     ],
+     "m": 4184.294400000001,
+     "q": null
+    },
+    {
+     "t0": 1797085800000,
+     "t1": 1797086700000,
+     "d1": "2026-12-12",
+     "s": [
+      40,
+      -99.95
+     ],
+     "e": [
+      40,
+      -100
+     ],
+     "m": 4184.294400000001,
+     "q": null
+    }
+   ],
+   "id": "x1797080400",
+   "imp": "imykdupa29vasid",
+   "prov": [
+    {
+     "imp": "imykdupa29vasid",
+     "at": "2027-01-06T17:00:00.508Z",
+     "action": "added"
+    }
+   ]
+  }
+ ],
+ "imports": [
+  {
+   "id": "imykdupa29vasid",
+   "name": "Timeline.json",
+   "at": "2027-01-06T17:00:00.506Z",
+   "hash": "badd0c1496c2369b89ee06ca83b7967563785ed001883b7ffe2bcccbab1fa8d0",
+   "range": [
+    "2026-12-01",
+    "2026-12-12"
+   ],
+   "visits": 16,
+   "outings": 5,
+   "status": "complete",
+   "summary": {
+    "segments": 26,
+    "visits": 16,
+    "vehicle": 10,
+    "vehicleQuestionable": 0,
+    "otherActivity": 0,
+    "pathOnly": 0,
+    "skipped": {},
+    "skippedTotal": 0,
+    "warnings": []
+   },
+   "merge": {
+    "added": 5,
+    "identical": 0,
+    "updated": 0,
+    "conflicts": 0,
+    "ignored": 0
+   },
+   "legs": 0,
+   "review": 0
+  }
+ ],
+ "legacy": [],
+ "meta": [
+  {
+   "id": "settings",
+   "schema": 3,
+   "needsRebuild": false,
+   "home": {
+    "name": "Home",
+    "lat": 40,
+    "lng": -100
+   },
+   "homeOk": true,
+   "basis": "actual",
+   "rateType": "IRS",
+   "dec": 1,
+   "detourPct": 15,
+   "anomalyPct": 20,
+   "clusterM": 100,
+   "matchM": 100,
+   "legGapMin": 90,
+   "remind": {
+    "report": "monthly",
+    "imp": "monthly",
+    "backup": 14,
+    "snooze": {}
+   },
+   "tightenAsked": false,
+   "vehicles": [
+    {
+     "id": "v1",
+     "name": "My vehicle"
+    }
+   ],
+   "defaultVehicle": "v1",
+   "email": "",
+   "cc": "",
+   "lastBackup": null,
+   "templates": {},
+   "confirmOn": false,
+   "confirmText": "An eligible customer was a passenger",
+   "rates": [
+    {
+     "from": "2024-01-01",
+     "rate": 0.67,
+     "type": "IRS",
+     "note": "IRS Notice 2024-08"
+    },
+    {
+     "from": "2025-01-01",
+     "rate": 0.7,
+     "type": "IRS",
+     "note": "IRS IR-2024-312"
+    },
+    {
+     "from": "2026-01-01",
+     "rate": 0.725,
+     "type": "IRS",
+     "note": "IRS Notice 2026-10"
+    },
+    {
+     "from": "2026-07-01",
+     "rate": 0.76,
+     "type": "IRS",
+     "note": "IRS IR-2026-29, mid-year increase"
+    }
+   ]
+  }
+ ],
+ "reports": [
+  {
+   "id": "rmykdurj0rfzueb",
+   "name": "Mileage 2026-12-01 to 2026-12-05",
+   "from": "2026-12-01",
+   "to": "2026-12-05",
+   "created": "2027-01-06T17:00:03.420Z",
+   "tpl": "Standard Reimbursement",
+   "cols": [
+    "dest",
+    "date",
+    "miles",
+    "dir",
+    "purpose",
+    "rate",
+    "amt",
+    "comment"
+   ],
+   "rows": [
+    {
+     "tripId": "Lmykdupv9tpw6op",
+     "dest": "Acme",
+     "date": "2026-12-01",
+     "dir": "Outbound",
+     "dr": "out",
+     "arrive": "8:15a",
+     "depart": "9:30a",
+     "purpose": "Visit",
+     "rate": 0.76,
+     "amt": 2.66,
+     "map": "https://www.google.com/maps/search/?api=1&query=40.05,-100",
+     "actual": 3.5,
+     "src": "Timeline recorded",
+     "short": 3.5,
+     "detour": 0,
+     "dwhy": "",
+     "comment": "",
+     "pass": "Not required",
+     "conf": "high",
+     "vehicle": "My vehicle",
+     "miles": 3.5
+    },
+    {
+     "tripId": "Lmykdupv99i7gke",
+     "dest": "Acme",
+     "date": "2026-12-01",
+     "dir": "Return",
+     "dr": "ret",
+     "arrive": "8:15a",
+     "depart": "9:30a",
+     "purpose": "Visit",
+     "rate": 0.76,
+     "amt": 2.66,
+     "map": "https://www.google.com/maps/search/?api=1&query=40.05,-100",
+     "actual": 3.5,
+     "src": "Timeline recorded",
+     "short": 3.4,
+     "detour": 0.1,
+     "dwhy": "",
+     "comment": "",
+     "pass": "Not required",
+     "conf": "high",
+     "vehicle": "My vehicle",
+     "miles": 3.5
+    }
+   ],
+   "dec": 1,
+   "out": 3.5,
+   "ret": 3.5,
+   "chain": 0,
+   "total": 5.32,
+   "rates": [
+    {
+     "from": "2024-01-01",
+     "rate": 0.67,
+     "type": "IRS",
+     "note": "IRS Notice 2024-08"
+    },
+    {
+     "from": "2025-01-01",
+     "rate": 0.7,
+     "type": "IRS",
+     "note": "IRS IR-2024-312"
+    },
+    {
+     "from": "2026-01-01",
+     "rate": 0.725,
+     "type": "IRS",
+     "note": "IRS Notice 2026-10"
+    },
+    {
+     "from": "2026-07-01",
+     "rate": 0.76,
+     "type": "IRS",
+     "note": "IRS IR-2026-29, mid-year increase"
+    }
+   ],
+   "rateType": "IRS",
+   "basis": "actual",
+   "rule": "",
+   "cert": {
+    "text": "Certification v1",
+    "at": "2027-01-06T17:00:03.420Z"
+   },
+   "submitted": false,
+   "paid": false,
+   "miles": 7
+  }
+ ],
+ "trips": [
+  {
+   "id": "Lmykdupv99i7gke",
+   "key": "x1796130000|dmykdupv83hdet1|ret",
+   "x": "x1796130000",
+   "dest": "dmykdupv83hdet1",
+   "dir": "ret",
+   "role": "ret",
+   "date": "2026-12-01",
+   "arrive": "08:15",
+   "depart": "09:30",
+   "t0": 1796130900000,
+   "imp": "imykdupa29vasid",
+   "tentative": false,
+   "occurred": true,
+   "status": "reported",
+   "pass": false,
+   "manualMi": null,
+   "est": false,
+   "adjMi": null,
+   "purpose": "Visit",
+   "comment": "",
+   "dwhy": "",
+   "chainOk": false,
+   "conflict": null,
+   "actualMi": 3.4999999999999996,
+   "conf": "high",
+   "why": "1 vehicle activity across 1 segment; starts 0.0 mi from the departure point, ends 0.0 mi from home, 0 min from the visit.",
+   "flags": [],
+   "evidence": {
+    "segs": [
+     {
+      "i": 1,
+      "mi": 3.5,
+      "n": 1,
+      "bad": false,
+      "missing": false
+     }
+    ],
+    "acts": [
+     {
+      "t0": 1796135400000,
+      "t1": 1796136300000,
+      "m": 5633,
+      "s": [
+       40.05,
+       -100
+      ],
+      "e": [
+       40,
+       -100
+      ],
+      "q": null
+     }
+    ]
+   },
+   "multi": false,
+   "nS": 0,
+   "pair": "x1796130000|0",
+   "pairStatus": "matched",
+   "fromDest": null,
+   "from": "dmykdupv83hdet1",
+   "to": "home",
+   "reportId": "rmykdurj0rfzueb"
+  },
+  {
+   "id": "Lmykdupv9dpy03p",
+   "key": "x1796734800|dmykdupv83hdet1|ret",
+   "x": "x1796734800",
+   "dest": "dmykdupv83hdet1",
+   "dir": "ret",
+   "role": "ret",
+   "date": "2026-12-08",
+   "arrive": "08:15",
+   "depart": "09:30",
+   "t0": 1796735700000,
+   "imp": "imykdupa29vasid",
+   "tentative": false,
+   "occurred": true,
+   "status": "confirmed",
+   "pass": false,
+   "manualMi": null,
+   "est": false,
+   "adjMi": null,
+   "purpose": "Visit",
+   "comment": "",
+   "dwhy": "",
+   "chainOk": false,
+   "conflict": null,
+   "actualMi": 3.3999999999999995,
+   "conf": "high",
+   "why": "1 vehicle activity across 1 segment; starts 0.0 mi from the departure point, ends 0.0 mi from home, 0 min from the visit.",
+   "flags": [],
+   "evidence": {
+    "segs": [
+     {
+      "i": 1,
+      "mi": 3.4,
+      "n": 1,
+      "bad": false,
+      "missing": false
+     }
+    ],
+    "acts": [
+     {
+      "t0": 1796740200000,
+      "t1": 1796741100000,
+      "m": 5472,
+      "s": [
+       40.05,
+       -100
+      ],
+      "e": [
+       40,
+       -100
+      ],
+      "q": null
+     }
+    ]
+   },
+   "multi": false,
+   "nS": 0,
+   "pair": "x1796734800|0",
+   "pairStatus": "matched",
+   "fromDest": null,
+   "from": "dmykdupv83hdet1",
+   "to": "home"
+  },
+  {
+   "id": "Lmykdupv9dsxncj",
+   "key": "x1796734800|dmykdupv83hdet1|out",
+   "x": "x1796734800",
+   "dest": "dmykdupv83hdet1",
+   "dir": "out",
+   "role": "out",
+   "date": "2026-12-08",
+   "arrive": "08:15",
+   "depart": "09:30",
+   "t0": 1796735700000,
+   "imp": "imykdupa29vasid",
+   "tentative": false,
+   "occurred": true,
+   "status": "confirmed",
+   "pass": false,
+   "manualMi": null,
+   "est": false,
+   "adjMi": null,
+   "purpose": "Visit",
+   "comment": "",
+   "dwhy": "",
+   "chainOk": false,
+   "conflict": null,
+   "actualMi": 3.6000000000000005,
+   "conf": "high",
+   "why": "1 vehicle activity across 1 segment; starts 0.0 mi from home, ends 0.0 mi from the arrival point, 0 min from the visit.",
+   "flags": [],
+   "evidence": {
+    "segs": [
+     {
+      "i": 0,
+      "mi": 3.6,
+      "n": 1,
+      "bad": false,
+      "missing": false
+     }
+    ],
+    "acts": [
+     {
+      "t0": 1796734800000,
+      "t1": 1796735700000,
+      "m": 5794,
+      "s": [
+       40,
+       -100
+      ],
+      "e": [
+       40.05,
+       -100
+      ],
+      "q": null
+     }
+    ]
+   },
+   "multi": false,
+   "nS": 0,
+   "pair": "x1796734800|0",
+   "pairStatus": "matched",
+   "fromDest": null,
+   "from": "home",
+   "to": "dmykdupv83hdet1"
+  },
+  {
+   "id": "Lmykdupv9tpw6op",
+   "key": "x1796130000|dmykdupv83hdet1|out",
+   "x": "x1796130000",
+   "dest": "dmykdupv83hdet1",
+   "dir": "out",
+   "role": "out",
+   "date": "2026-12-01",
+   "arrive": "08:15",
+   "depart": "09:30",
+   "t0": 1796130900000,
+   "imp": "imykdupa29vasid",
+   "tentative": false,
+   "occurred": true,
+   "status": "reported",
+   "pass": false,
+   "manualMi": null,
+   "est": false,
+   "adjMi": null,
+   "purpose": "Visit",
+   "comment": "",
+   "dwhy": "",
+   "chainOk": false,
+   "conflict": null,
+   "actualMi": 3.4999999999999996,
+   "conf": "high",
+   "why": "1 vehicle activity across 1 segment; starts 0.0 mi from home, ends 0.0 mi from the arrival point, 0 min from the visit.",
+   "flags": [],
+   "evidence": {
+    "segs": [
+     {
+      "i": 0,
+      "mi": 3.5,
+      "n": 1,
+      "bad": false,
+      "missing": false
+     }
+    ],
+    "acts": [
+     {
+      "t0": 1796130000000,
+      "t1": 1796130900000,
+      "m": 5633,
+      "s": [
+       40,
+       -100
+      ],
+      "e": [
+       40.05,
+       -100
+      ],
+      "q": null
+     }
+    ]
+   },
+   "multi": false,
+   "nS": 0,
+   "pair": "x1796130000|0",
+   "pairStatus": "matched",
+   "fromDest": null,
+   "from": "home",
+   "to": "dmykdupv83hdet1",
+   "reportId": "rmykdurj0rfzueb"
+  },
+  {
+   "id": "Lmykdupv9tv2exe",
+   "key": "x1796821200|dmykdupv83hdet1|out",
+   "x": "x1796821200",
+   "dest": "dmykdupv83hdet1",
+   "dir": "out",
+   "role": "out",
+   "date": "2026-12-09",
+   "arrive": "08:15",
+   "depart": "09:00",
+   "t0": 1796822100000,
+   "imp": "imykdupa29vasid",
+   "tentative": false,
+   "occurred": true,
+   "status": "suggested",
+   "pass": false,
+   "manualMi": null,
+   "est": false,
+   "adjMi": null,
+   "purpose": "Visit",
+   "comment": "",
+   "dwhy": "",
+   "chainOk": false,
+   "conflict": null,
+   "actualMi": 3.4999999999999996,
+   "conf": "medium",
+   "why": "1 vehicle activity across 1 segment; starts 0.0 mi from home, ends 0.0 mi from the arrival point, 0 min from the visit.",
+   "flags": [
+    "Outing visits 2 approved destinations"
+   ],
+   "evidence": {
+    "segs": [
+     {
+      "i": 0,
+      "mi": 3.5,
+      "n": 1,
+      "bad": false,
+      "missing": false
+     }
+    ],
+    "acts": [
+     {
+      "t0": 1796821200000,
+      "t1": 1796822100000,
+      "m": 5633,
+      "s": [
+       40,
+       -100
+      ],
+      "e": [
+       40.05,
+       -100
+      ],
+      "q": null
+     }
+    ]
+   },
+   "multi": true,
+   "nS": 0,
+   "pair": null,
+   "pairStatus": "chained",
+   "fromDest": null,
+   "from": "home",
+   "to": "dmykdupv83hdet1"
+  },
+  {
+   "id": "Lmykdupv9wfjesn",
+   "key": "x1796821200|dmykdupv83hdet1|ret",
+   "x": "x1796821200",
+   "dest": "dmykdupv83hdet1",
+   "dir": "ret",
+   "role": "ret",
+   "date": "2026-12-09",
+   "arrive": "08:15",
+   "depart": "09:00",
+   "t0": 1796822100000,
+   "imp": "imykdupa29vasid",
+   "tentative": false,
+   "occurred": true,
+   "status": "excluded",
+   "pass": false,
+   "manualMi": null,
+   "est": false,
+   "adjMi": null,
+   "purpose": "Visit",
+   "comment": "(Superseded: this leg is not part of the current travel-leg model.)",
+   "dwhy": "",
+   "chainOk": false,
+   "conflict": null,
+   "actualMi": 10.5,
+   "conf": "medium",
+   "why": "2 vehicle activities across 2 segments; starts 0.0 mi from the departure point, ends 0.0 mi from home, 0 min from the visit. 1 intermediate stop ignored.",
+   "flags": [],
+   "evidence": {
+    "segs": [
+     {
+      "i": 1,
+      "mi": 3.5,
+      "n": 1,
+      "bad": false,
+      "missing": false
+     },
+     {
+      "i": 2,
+      "mi": 7,
+      "n": 1,
+      "bad": false,
+      "missing": false
+     }
+    ],
+    "acts": [
+     {
+      "t0": 1796824800000,
+      "t1": 1796825520000,
+      "m": 5633,
+      "s": [
+       40.05,
+       -100
+      ],
+      "e": [
+       40.1,
+       -100
+      ],
+      "q": null
+     },
+     {
+      "t0": 1796828400000,
+      "t1": 1796829900000,
+      "m": 11265,
+      "s": [
+       40.1,
+       -100
+      ],
+      "e": [
+       40,
+       -100
+      ],
+      "q": null
+     }
+    ]
+   },
+   "multi": false,
+   "nS": 1,
+   "pair": "x1796821200|0",
+   "pairStatus": "matched",
+   "fromDest": null,
+   "from": "dmykdupv83hdet1",
+   "to": "home"
+  },
+  {
+   "id": "Lmykduq0gcdi75a",
+   "key": "x1796907600|dmykduq0gofptuz|out",
+   "x": "x1796907600",
+   "dest": "dmykduq0gofptuz",
+   "dir": "out",
+   "role": "out",
+   "date": "2026-12-10",
+   "arrive": "08:25",
+   "depart": "09:00",
+   "t0": 1796909100000,
+   "imp": "imykdupa29vasid",
+   "tentative": false,
+   "occurred": true,
+   "status": "suggested",
+   "pass": false,
+   "manualMi": null,
+   "est": false,
+   "adjMi": null,
+   "purpose": "Visit",
+   "comment": "",
+   "dwhy": "",
+   "chainOk": false,
+   "conflict": null,
+   "actualMi": 6.999999999999999,
+   "conf": "high",
+   "why": "1 vehicle activity across 1 segment; starts 0.0 mi from home, ends 0.0 mi from the arrival point, 0 min from the visit.",
+   "flags": [],
+   "evidence": {
+    "segs": [
+     {
+      "i": 0,
+      "mi": 7,
+      "n": 1,
+      "bad": false,
+      "missing": false
+     }
+    ],
+    "acts": [
+     {
+      "t0": 1796907600000,
+      "t1": 1796909100000,
+      "m": 11265,
+      "s": [
+       40,
+       -100
+      ],
+      "e": [
+       40.1,
+       -100
+      ],
+      "q": null
+     }
+    ]
+   },
+   "multi": false,
+   "nS": 0,
+   "pair": "x1796907600|0",
+   "pairStatus": "missing-ret",
+   "fromDest": null,
+   "from": "home",
+   "to": "dmykduq0gofptuz"
+  },
+  {
+   "id": "Lmykduq0ggxgo17",
+   "key": "x1796907600|dmykduq0gofptuz|ret",
+   "x": "x1796907600",
+   "dest": "dmykduq0gofptuz",
+   "dir": "ret",
+   "role": "ret",
+   "date": "2026-12-10",
+   "arrive": "08:25",
+   "depart": "09:00",
+   "t0": 1796909100000,
+   "imp": "imykdupa29vasid",
+   "tentative": true,
+   "occurred": false,
+   "status": "review",
+   "pass": false,
+   "manualMi": null,
+   "est": false,
+   "adjMi": null,
+   "purpose": "Visit",
+   "comment": "",
+   "dwhy": "",
+   "chainOk": false,
+   "conflict": null,
+   "actualMi": null,
+   "conf": "low",
+   "why": "No matching Timeline vehicle activity was found for the drive home. The customer may have traveled with another driver, or the Timeline may not have captured it.",
+   "flags": [
+    "Missing drive data between stops"
+   ],
+   "evidence": {
+    "segs": [
+     {
+      "i": 1,
+      "mi": 0,
+      "n": 0,
+      "bad": true,
+      "missing": true
+     }
+    ],
+    "acts": []
+   },
+   "multi": false,
+   "nS": 0,
+   "pair": "x1796907600|0",
+   "pairStatus": "missing-ret",
+   "fromDest": null,
+   "from": "dmykduq0gofptuz",
+   "to": "home"
+  },
+  {
+   "id": "Lmykduq0gqz0k4w",
+   "key": "x1796821200|dmykduq0gofptuz|ret",
+   "x": "x1796821200",
+   "dest": "dmykduq0gofptuz",
+   "dir": "ret",
+   "role": "ret",
+   "date": "2026-12-09",
+   "arrive": "09:12",
+   "depart": "10:00",
+   "t0": 1796825520000,
+   "imp": "imykdupa29vasid",
+   "tentative": false,
+   "occurred": true,
+   "status": "suggested",
+   "pass": false,
+   "manualMi": null,
+   "est": false,
+   "adjMi": null,
+   "purpose": "Visit",
+   "comment": "",
+   "dwhy": "",
+   "chainOk": false,
+   "conflict": null,
+   "actualMi": 6.999999999999999,
+   "conf": "medium",
+   "why": "1 vehicle activity across 1 segment; starts 0.0 mi from the departure point, ends 0.0 mi from home, 0 min from the visit.",
+   "flags": [
+    "Outing visits 2 approved destinations"
+   ],
+   "evidence": {
+    "segs": [
+     {
+      "i": 2,
+      "mi": 7,
+      "n": 1,
+      "bad": false,
+      "missing": false
+     }
+    ],
+    "acts": [
+     {
+      "t0": 1796828400000,
+      "t1": 1796829900000,
+      "m": 11265,
+      "s": [
+       40.1,
+       -100
+      ],
+      "e": [
+       40,
+       -100
+      ],
+      "q": null
+     }
+    ]
+   },
+   "multi": true,
+   "nS": 0,
+   "pair": null,
+   "pairStatus": "chained",
+   "fromDest": null,
+   "from": "dmykduq0gofptuz",
+   "to": "home"
+  },
+  {
+   "id": "Lmykduq0gvh9n8i",
+   "key": "x1796821200|dmykduq0gofptuz|chain",
+   "x": "x1796821200",
+   "dest": "dmykduq0gofptuz",
+   "dir": "chain",
+   "role": "chain",
+   "date": "2026-12-09",
+   "arrive": "09:12",
+   "depart": "10:00",
+   "t0": 1796825520000,
+   "imp": "imykdupa29vasid",
+   "tentative": false,
+   "occurred": true,
+   "status": "review",
+   "pass": false,
+   "manualMi": null,
+   "est": false,
+   "adjMi": null,
+   "purpose": "Visit",
+   "comment": "",
+   "dwhy": "",
+   "chainOk": false,
+   "conflict": null,
+   "actualMi": 3.4999999999999996,
+   "conf": "low",
+   "why": "1 vehicle activity across 1 segment; starts 0.0 mi from the departure point, ends 0.0 mi from the arrival point, 0 min from the visit.",
+   "flags": [
+    "Not reimbursable unless you confirm this trip started at the previous destination",
+    "Outing visits 2 approved destinations"
+   ],
+   "evidence": {
+    "segs": [
+     {
+      "i": 1,
+      "mi": 3.5,
+      "n": 1,
+      "bad": false,
+      "missing": false
+     }
+    ],
+    "acts": [
+     {
+      "t0": 1796824800000,
+      "t1": 1796825520000,
+      "m": 5633,
+      "s": [
+       40.05,
+       -100
+      ],
+      "e": [
+       40.1,
+       -100
+      ],
+      "q": null
+     }
+    ]
+   },
+   "multi": true,
+   "nS": 0,
+   "pair": null,
+   "pairStatus": "chained",
+   "fromDest": "dmykdupv83hdet1",
+   "from": "dmykdupv83hdet1",
+   "to": "dmykduq0gofptuz"
+  }
+ ]
+}

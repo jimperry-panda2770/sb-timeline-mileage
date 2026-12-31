@@ -1,0 +1,33 @@
+name: Bug report
+description: Something doesn't work the way it should
+title: 'Bug: '
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: This page is public. Leave out names, passwords, addresses and anything private, including in pictures and backup files.
+  - type: textarea
+    id: what
+    attributes: { label: 'What happened?', description: 'What you did, what you expected, and what you saw instead.' }
+    validations: { required: true }
+  - type: textarea
+    id: steps
+    attributes: { label: 'How can someone else see it happen?', placeholder: "1. Open the app\n2. Tap …" }
+    validations: { required: true }
+  - type: input
+    id: version
+    attributes: { label: App version, description: 'It is at the top of Help.', placeholder: 1.0.0 }
+    validations: { required: true }
+  - type: input
+    id: device
+    attributes: { label: 'Phone or computer, and browser', placeholder: 'Pixel 9, Chrome' }
+    validations: { required: true }
+  - type: dropdown
+    id: data
+    attributes: { label: 'Was any saved information lost or changed?', options: ['No', 'Yes', 'Not sure'] }
+    validations: { required: true }
+  - type: checkboxes
+    id: when
+    attributes:
+      label: Does it happen
+      options: [{ label: Without a signal }, { label: 'When opened from its icon on the Home Screen' }, { label: Right after an update }]
