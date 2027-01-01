@@ -28,7 +28,7 @@ const Back = (() => {
   function say(text) {
     if (app.say) { app.say(text); return; }
     if (!note) { note = document.createElement('div'); note.id = 'backnote'; note.setAttribute('role', 'status'); document.body.append(note); }
-    note.textContent = text; note.className = text ? 'on' : '';
+    note.textContent = text; note.className = text ? 'on' : ''; if (text && typeof Kit === 'object') Kit.lift?.(note);
   }
   // The pop-up on top is the one that has the focus
   const topmost = () => document.activeElement?.closest('dialog[open]') || [...document.querySelectorAll('dialog[open]')].pop();

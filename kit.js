@@ -6,7 +6,7 @@
    Load version.js and working.js first. qrcode.js is optional. */
 'use strict';
 self.Kit = (() => {
-  const VERSION = '2.2.3';
+  const VERSION = '2.3.1';
   const $ = (selector, within = document) => within.querySelector(selector);
 
   /* ---------- Words that are safe to put into a page ---------- */
@@ -49,6 +49,7 @@ self.Kit = (() => {
     flag: 'M6 21V4h11l-2 4 2 4H6',
     check: 'M4.5 12.5l5 5l10-11',
     note: 'M9 18a3 3 0 1 1-6 0a3 3 0 0 1 6 0zm0 0V5l11-2v12m0 0a3 3 0 1 1-6 0a3 3 0 0 1 6 0z',
+    list: 'M9 6h11M9 12h11M9 18h11M4 6h1M4 12h1M4 18h1', page: 'M5 5h14v14H5z', close: 'M6 6l12 12M18 6L6 18',
     off: 'M3 3l18 18',
     gear: 'M12 15.5a3.5 3.5 0 1 0 0-7a3.5 3.5 0 0 0 0 7zM12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7',
     speak: 'M4 9.5v5h3.5L12 18.5v-13L7.500 9.5zM15.5 9a4 4 0 0 1 0 6M18 6.500a7.500 7.500 0 0 1 0 11',
@@ -71,12 +72,36 @@ self.Kit = (() => {
   /* ---------- Messages ---------- */
   // Tells a screen reader something without showing it.
   function say(text) { sayBox.textContent = ''; setTimeout(() => { sayBox.textContent = text; }, 60); }
+  // Lifts a short message above whatever is fixed at the bottom of the screen, such as a row of tabs. Nothing to set for that.
+  // A game whose buttons aren't fixed there names them: APP.above = '#controls'.
+  function lift(box) {
+    const put = () => {
+      if (!box.isConnected) return;
+      const { left, right } = box.getBoundingClientRect(), high = innerHeight; let edge = high;
+      const own = APP.above ? [...document.querySelectorAll(APP.above)] : [];
+      for (const node of own) { const at = node.getBoundingClientRect(); if (at.height && at.top > high / 2) edge = Math.min(edge, at.top); }
+      for (let round = 0; round < 3; round++) { // a bar can sit on top of another bar
+        const was = edge;
+        for (const across of [.02, .25, .5, .75, .98]) for (const node of document.elementsFromPoint(left + (right - left) * across, was - 2)) {
+          for (let up = node; up && up !== document.body && up !== document.documentElement; up = up.parentElement) {
+            if (up === box || up.matches('dialog, #ktoast, #backnote')) break;
+            if (!/^(fixed|sticky)$/.test(getComputedStyle(up).position)) continue;
+            const at = up.getBoundingClientRect(); if (at.top > high / 2 && at.bottom > was - 3) edge = Math.min(edge, at.top); break;
+          }
+        }
+        if (edge === was) break;
+      }
+      box.style.setProperty('--above', `${Math.round(high - edge)}px`);
+    };
+    put(); requestAnimationFrame(put); // once more when the screen has been drawn again
+  }
+  addEventListener('resize', () => { if (toastBox.className) lift(toastBox); });
   let toastTimer = 0;
   function toast(text) {
     if (Working.on) { Working.done(text); return; }
     if (!$('button', toastBox) && self.speechSynthesis) toastBox.insertAdjacentHTML('beforeend', `<button type="button" ${MARK}="read" aria-label="Read this message aloud">${icon('aloud')}</button>`);
     if ($('button.on', toastBox)) hush();
-    $('p', toastBox).textContent = text; toastBox.className = 'on'; toastSoon(4500);
+    $('p', toastBox).textContent = text; toastBox.className = 'on'; lift(toastBox); toastSoon(4500);
   }
   // It stays while it's being read, or while its button has the focus.
   function toastSoon(ms) { clearTimeout(toastTimer); toastTimer = setTimeout(() => { if ($('button.on, button:focus-visible', toastBox)) toastSoon(1000); else toastOff(); }, ms); }
@@ -104,7 +129,7 @@ self.Kit = (() => {
   let onClose = null;
   // title is plain words. html must be the app's own code, with esc() around anything else.
   function open(title, html, closeWord = 'Close') {
-    hush(); onClose = null; sheet.removeAttribute('data-safe');
+    hush(); onClose = null; sheet.removeAttribute('data-safe'); sheet.removeAttribute('data-walk');
     sheet.innerHTML = `<div class="bar"><h2 id="sheet-title" tabindex="-1">${safe(title)}</h2>${speech ? `<button class="round" type="button" ${MARK}="read" aria-label="Read this aloud">${icon('aloud')}</button>` : ''}${talkBtn('round')}</div><div class="body">${html}</div><div class="foot">${button('close', safe(closeWord))}</div>`;
     if (!sheet.open) sheet.showModal();
     $('.body', sheet).scrollTop = 0; $('#sheet-title').focus({ preventScroll: true });
@@ -117,6 +142,48 @@ self.Kit = (() => {
   sheet.addEventListener('click', event => { if (event.target === sheet) close(); }); // a tap outside
   // Feedback has its own window, on top of the sheet. This closes whichever one the button is in.
   ACTIONS.close = pressed => { if (pressed && feed.contains(pressed)) feed.close(); else close(); };
+
+  /* ---------- Walkthroughs and guides: one step on each screen ---------- */
+  // Kit.walk('Show me around', [{ part, head, html }], { at, lead, words, then })
+  // Back, the count and Next stay where they are, and only the step scrolls. An X closes it at any time.
+  // With two or more parts, the part's name is above the step and opens a list of the parts. A longer one can also be read on one page.
+  // head and part are plain words. html and lead are the app's own code, with esc() around anything else.
+  // words: 'own' when every step has only the app's own words, so a picture for feedback can show them. then runs when it closes.
+  let guide = null;
+  // The title and the buttons beside it share one line. A title that is too long gets smaller, and never under 12 pixels: then it uses two lines, still beside the buttons.
+  function fitTitle() {
+    const name = $('#sheet-title'); if (!name || !sheet.hasAttribute('data-walk')) return;
+    name.style.fontSize = ''; name.style.whiteSpace = 'nowrap'; let size = parseFloat(getComputedStyle(name).fontSize);
+    while (name.scrollWidth > name.clientWidth && size > 12) { size = Math.max(12, size - 1); name.style.fontSize = `${size}px`; }
+    if (name.scrollWidth > name.clientWidth) name.style.whiteSpace = 'normal';
+  }
+  const titleWatch = self.ResizeObserver ? new self.ResizeObserver(fitTitle) : null; // the screen turned, or a button came late
+  function walk(title, steps, { at = 0, lead = '', words = '', then = null } = {}) {
+    guide = { title, steps, at: Math.min(Math.max(Number(at) || 0, 0), steps.length - 1), lead, words, then, all: false }; drawWalk(true);
+  }
+  function drawWalk(first) {
+    const { title, steps, at, lead, words, then, all } = guide, here = guide, last = at === steps.length - 1;
+    const parts = steps.map((s, i) => [s.part, i]).filter(([p, i]) => p && (!i || steps[i - 1].part !== p)), long = parts.length > 1 || steps.length > 6;
+    const one = s => `<section class="step"><h3 tabindex="-1">${safe(s.head)}</h3>${s.html}</section>`;
+    const part = s => (parts.length > 1 && s.part ? `<details class="part"><summary>${safe(s.part)}</summary>${parts.map(([p, i]) => `<button class="btn${p === s.part ? ' main' : ''}" type="button" ${MARK}="walkstep" data-id="${i}">${safe(p)}</button>`).join('')}</details>` : '');
+    const step = (n, text, main, off) => `<button class="btn${main ? ' main' : ''}" type="button" ${MARK}="walkstep" data-id="${n}"${off ? ' disabled' : ''}>${text}</button>`;
+    open(title, all ? lead + steps.map((s, i) => (i && steps[i - 1].part === s.part ? '' : part(s)) + one(s)).join('') : (at ? '' : lead) + part(steps[at]) + one(steps[at]));
+    sheet.setAttribute('data-walk', long ? 'long' : 'short'); if (words === 'own') allSafe();
+    onClose = () => { if (guide === here) guide = null; then?.(); };
+    const round = (action, label, picture) => `<button class="round" type="button" ${MARK}="${action}" aria-label="${label}">${icon(picture)}</button>`;
+    $('.bar', sheet).insertAdjacentHTML('beforeend', (long ? round('walkall', all ? 'One step at a time' : 'See all on one page', all ? 'page' : 'list') : '') + round('close', 'Close', 'close'));
+    $('.foot', sheet).innerHTML = all ? button('close', 'Finish', true) : `${step(at - 1, 'Back', false, !at)}<p>${at + 1} of ${steps.length}</p>${last ? button('close', 'Finish', true) : step(at + 1, 'Next', true)}`;
+    fitTitle(); titleWatch?.disconnect(); titleWatch?.observe($('#sheet-title'));
+    if (!first && !all) $('.step h3', sheet).focus({ preventScroll: true }); // a screen reader says the new step
+  }
+  ACTIONS.walkstep = pressed => {
+    if (!guide) return;
+    guide.at = Math.min(Math.max(Number(pressed.dataset.id) || 0, 0), guide.steps.length - 1);
+    if (!guide.all) { drawWalk(); return; }
+    for (const list of sheet.querySelectorAll('.part')) list.open = false; // on one page, a part is scrolled to
+    const step = sheet.querySelectorAll('.step')[guide.at], name = step.previousElementSibling; (name?.matches('.part') ? name : step).scrollIntoView(); $('h3', step).focus({ preventScroll: true });
+  };
+  ACTIONS.walkall = () => { if (!guide) return; guide.all = !guide.all; drawWalk(true); };
 
   // Asks before something that matters. Nothing happens unless the person taps the yes button.
   let yes = null;
@@ -513,7 +580,7 @@ self.Kit = (() => {
   document.addEventListener('visibilitychange', () => { if (!document.hidden && store.get('used')) store.set('used', Date.now()); });
 
   return {
-    VERSION, MARK, $, esc, safe, store, newId, phoneId, isAdmin, ICONS, icon, say, toast, ACTIONS, open, allSafe, close, ask, row, button, sheet, whenClosed(then) { onClose = then; }, feed,
+    VERSION, MARK, $, esc, safe, store, newId, phoneId, isAdmin, ICONS, icon, say, toast, lift, ACTIONS, open, walk, allSafe, close, ask, row, button, sheet, whenClosed(then) { onClose = then; }, feed,
     speech, speak, hush, readBtn, wordsIn, KINDS, STARS, WORDS5: STARS, CANT_SAVE, queue, sendBox, sendRating, qr, shareText, installed, talkBtn,
     newer, notesFor: itemsOf, help, banner, startUpdates, TEXTS, MODES, seg, looks, tick, lookName, saveFile, readFile, backupHtml, taskCard, openTasks, unused
   };

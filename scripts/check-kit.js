@@ -23,15 +23,15 @@ const same = (a, b) => JSON.stringify(Object.entries(a || {}).sort()) === JSON.s
 /* list: the kit versions this copy knows. official: the template's own list from GitHub, when it was asked.
    before: the list on main, so that a released version can never be changed. */
 function checkKit(root, { list, official, before } = {}) {
-  const passed = [], problems = [];
+  const passed = [], problems = [], warnings = [];
   const check = (good, text, why) => { if (good) passed.push(text); else problems.push(why ? `${text}: ${why}` : text); return !!good; };
   for (const [script, looks] of PAIRS) if (exists(root, script) !== exists(root, looks)) problems.push(`${script} and ${looks} go together. One is missing`);
   // Without a kit version to go by, a file has to match one from any version.
   const known = name => Object.values(list || {}).some(files => files[name] === fingerprint(root, name)), alone = name => check(known(name), `${name} is the shared one`, 'it was changed here. Copy it again from PWA-Template');
-  if (!exists(root, 'kit.js')) { passed.push('This app doesn’t use the shared kit'); for (const name of PAIRS.flat()) if (exists(root, name)) alone(name); return { passed, problems }; }
+  if (!exists(root, 'kit.js')) { passed.push('This app doesn’t use the shared kit'); for (const name of PAIRS.flat()) if (exists(root, name)) alone(name); return { passed, problems, warnings }; }
   const version = versionOf(root);
-  if (!check(version, 'kit.js says which version it is', 'it looks like an older kit from before the shared one')) return { passed, problems };
-  if (!check(list?.[version], `Kit ${version} is a version the template made`, 'raise VERSION only in PWA-Template')) return { passed, problems };
+  if (!check(version, 'kit.js says which version it is', 'it looks like an older kit from before the shared one')) return { passed, problems, warnings };
+  if (!check(list?.[version], `Kit ${version} is a version the template made`, 'raise VERSION only in PWA-Template')) return { passed, problems, warnings };
   for (const name of FILES) {
     if (!exists(root, name)) { if (TOGETHER.includes(name)) problems.push(`${name} is missing. It goes with kit.js`); continue; }
     if (!list[version][name]) { alone(name); continue; } // newer than this kit
@@ -39,10 +39,10 @@ function checkKit(root, { list, official, before } = {}) {
   }
   if (official) {
     if (check(official[version], `The template on GitHub has kit ${version}`)) check(same(official[version], list[version]), 'The list of kit versions is the real one', `copy ${LIST} again from PWA-Template`);
-    if (newest(official) !== version) passed.push(`A newer kit is ready: ${newest(official)}. This app has ${version}`);
+    if (newest(official) !== version) warnings.push(`A newer shared kit is ready: ${newest(official)}. This app has ${version}. CHANGELOG.md in PWA-Template says what to do`);
   }
   if (before) for (const old of Object.keys(before)) check(same(before[old], list[old]), `Released kit ${old} was not changed`, 'raise VERSION in kit.js instead, then run npm run kit:seal');
-  return { passed, problems };
+  return { passed, problems, warnings };
 }
 
 const parse = text => { try { return JSON.parse(text); } catch { return null; } };
@@ -66,5 +66,6 @@ if (require.main === module) (async () => {
     try { const reply = await fetch(SOURCE, { signal: AbortSignal.timeout(20000) }); if (!reply.ok) throw new Error(`GitHub answered ${reply.status}`); official = await reply.json(); }
     catch (error) { console.log(`Note: the template couldn’t be asked (${error.message}), so only this copy’s own list was used.`); }
   }
-  report('Shared kit', checkKit(root, { list, official, before: template ? listOn(root, process.env.CHECK_BASE || 'origin/main') : null }));
+  report('Shared kit', checkKit(root, { list, official: official || (root === path.resolve(here) ? null : list), // for another folder, this copy is the newest one known
+    before: template ? listOn(root, process.env.CHECK_BASE || 'origin/main') : null }));
 })();

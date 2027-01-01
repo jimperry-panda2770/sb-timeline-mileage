@@ -50,13 +50,20 @@ function offlineFiles(sw) {
   try { return [...vm.runInNewContext(list[1])]; } catch { return null; }
 }
 
-// Prints the results, and makes the command fail when there is a problem.
-function report(title, { passed, problems }) {
+// Something to know about that never stops a merge. On GitHub it also shows at the top of the run, and on the pull request.
+function warn(title, text) {
+  console.log(`  LOOK  ${text}`);
+  if (process.env.GITHUB_ACTIONS) { const safe = t => String(t).replace(/%/g, '%25').replace(/\r/g, '%0D').replace(/\n/g, '%0A'); console.log(`::warning title=${safe(title).replace(/[:,]/g, ' ')}::${safe(text)}`); }
+}
+
+// Prints the results, and makes the command fail when there is a problem. Warnings never make it fail.
+function report(title, { passed, problems, warnings = [] }) {
   console.log(`\n${title}`);
   for (const text of passed) console.log(`  ok    ${text}`);
+  for (const text of warnings) warn(title, text);
   for (const text of problems) console.log(`  FAIL  ${text}`);
-  console.log(problems.length ? `\n${problems.length} ${problems.length === 1 ? 'problem' : 'problems'} found.` : `\nAll ${passed.length} checks passed.`);
+  console.log(problems.length ? `\n${problems.length} ${problems.length === 1 ? 'problem' : 'problems'} found.` : `\nAll ${passed.length} checks passed.${warnings.length ? ` ${warnings.length} ${warnings.length === 1 ? 'thing' : 'things'} to look at. ${warnings.length === 1 ? 'It doesn’t' : 'They don’t'} stop a merge.` : ''}`);
   if (problems.length) process.exitCode = 1;
 }
 
-module.exports = { allFiles, read, exists, readApp, repoName, offlineFiles, report };
+module.exports = { allFiles, read, exists, readApp, repoName, offlineFiles, warn, report };
