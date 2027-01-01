@@ -3,7 +3,7 @@
 self.APP = {
   id: 'timeline-mileage',
   name: 'Timeline Mileage',
-  version: '18.4.0',
+  version: '18.5.0',
   url: 'https://jimperry-panda2770.github.io/sb-timeline-mileage/',
   // The address that receives feedback. It adds feedback and votes, and gives back only the ideas chosen for the voting list.
   inbox: 'https://script.google.com/macros/s/AKfycbxWFeZYZ_jLXmRfDBljal0DpfrA0Yle0DkfC4VlBH9cVe7kCep90bylw1IdiAhgvQhCvg/exec',
@@ -11,6 +11,10 @@ self.APP = {
   more: 'https://jimperry-panda2770.github.io/app-list/',
   qr: 'qr.svg',
   notes: [
+    { version: '18.5.0', date: 'January 1, 2027', main: 'Type a month to find its trips.', items: [
+      'In the search on Trips, type December, Dec or December 2026 to see that month.',
+      'If nothing matches in the list you’re in, the app says so. Tap All to look through every trip.'
+    ] },
     { version: '18.4.0', date: 'January 1, 2027', main: 'Your phone’s Back button works, and Feedback is on every screen.', items: [
       'Your phone’s Back button closes what’s open or goes back a screen. On Home, press it twice to leave the app.',
       'If you typed something that isn’t saved yet, Back asks before it’s lost.',
