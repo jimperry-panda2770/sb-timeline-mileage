@@ -48,6 +48,9 @@ jobs:
         run: npm run check:kit -- --online
         env:
           CHECK_BASE: ${{ github.event_name == 'pull_request' && 'HEAD^1' || '' }}
+      - name: Our standards, as a reminder
+        if: ${{ !cancelled() }}
+        run: npm run check:standards -- --online
       - name: Ready for people to use
         if: ${{ !cancelled() }}
         run: npm run check:production

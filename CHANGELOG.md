@@ -7,6 +7,19 @@ Use these headings when they apply: Added, Changed, Fixed, Removed, Security, **
 
 Versions up to 18.3.0 were copied from `version.js` when this file was started.
 
+## [18.5.1] - 2027-01-01
+
+### Added
+- `npm run check:standards`, with this app's answers in `scripts/standards-here.json`. It only warns. The workflow and skills use it.
+
+### Changed
+- Shared kit **2.3.1**. The walkthrough uses `Kit.walk()`. Setup keeps its own window, because people type in it.
+- The kit keeps its short messages above the buttons at the bottom, so the app's own style for that is gone.
+- The scripts in `index.html` have quotes around their names, as in our other apps, so the standards check can see them.
+
+### Saved data
+- No change. Who has seen the walkthrough is kept under the same name.
+
 ## [18.5.0] - 2027-01-01
 
 ### Added

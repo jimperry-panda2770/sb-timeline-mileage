@@ -69,4 +69,4 @@ Feedback, if someone sends it, includes stars, a comment and the app's version, 
 Made by Jim Perry and Claude, an AI made by Anthropic. With thanks to Google Maps Timeline for travel history, and the IRS for its published mileage rates. This app isn't connected with Google or the IRS.
 
 ## Status
-Version 18.5.0. See `version.js` for what changed. Tested in desktop Chrome with made-up data; not yet tested with a phone screen reader.
+Version 18.5.1. See `version.js` for what changed. Tested in desktop Chrome with made-up data; not yet tested with a phone screen reader.

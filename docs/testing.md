@@ -8,6 +8,7 @@
 | `npm run lint` | Common code mistakes and unsafe habits (ESLint) | Seconds |
 | `npm run check:pwa` | Manifest, icons, offline list, links, version, security policy | Seconds |
 | `npm run check:kit` | The shared kit wasn't changed inside this app | Seconds |
+| `npm run check:standards` | Which of our standards this app doesn't have yet. It only warns. See [Standards](https://github.com/jimperry-panda2770/PWA-Template/blob/main/docs/standards.md) | Seconds |
 | `npm run check:production` | Secrets, leftovers and size | Seconds |
 | `npm run test:unit` | That the checks themselves work, and the app's own first tests for reading a file, trips, merging and rates | Seconds |
 | `npm run checks` | All of the above | About ten seconds |
@@ -25,6 +26,7 @@ There is no build, so "production build" means: serve the real files in a folder
 | `app.spec.js` | A new person's first month, trips and miles, approving, rates, reports as CSV, Excel and PDF, importing again, files that are no good, places, vehicles, the calendar, reminders, Help and themes |
 | `data.spec.js` | What the published version saved, upgrades from older databases, damage, backups with and without a password, both resets |
 | `feedback.spec.js` | Feedback, with a pretend answer, and exactly what is sent |
+| `walk.spec.js` | Show me around: the buttons stay put, one line at the top, and that it shows once |
 | `standards.spec.js` | The Back button, System, Light and Dark, feedback on every screen, and that its picture never shows a private detail |
 | `vote.spec.js` | Voting on ideas, with a pretend list |
 | `injection.spec.js` | Harmful code in everything people can type, in requests, forms, private links, backups and answers from outside. Also that the security policy blocks code that gets through |

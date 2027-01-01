@@ -3,7 +3,7 @@
 self.APP = {
   id: 'timeline-mileage',
   name: 'Timeline Mileage',
-  version: '18.5.0',
+  version: '18.5.1',
   url: 'https://jimperry-panda2770.github.io/sb-timeline-mileage/',
   // The address that receives feedback. It adds feedback and votes, and gives back only the ideas chosen for the voting list.
   inbox: 'https://script.google.com/macros/s/AKfycbxWFeZYZ_jLXmRfDBljal0DpfrA0Yle0DkfC4VlBH9cVe7kCep90bylw1IdiAhgvQhCvg/exec',
@@ -11,6 +11,10 @@ self.APP = {
   more: 'https://jimperry-panda2770.github.io/app-list/',
   qr: 'qr.svg',
   notes: [
+    { version: '18.5.1', date: 'January 1, 2027', main: 'A clearer walkthrough.', items: [
+      'Show me around has one step on each screen. Back and Next always stay in the same place, and an X closes it.',
+      'You can have each step read aloud, and send feedback from any step.'
+    ] },
     { version: '18.5.0', date: 'January 1, 2027', main: 'Type a month to find its trips.', items: [
       'In the search on Trips, type December, Dec or December 2026 to see that month.',
       'If nothing matches in the list you’re in, the app says so. Tap All to look through every trip.'

@@ -1,0 +1,159 @@
+{
+  "about": "What Jim wants in every app, newest first. Change this list only in PWA-Template. docs/standards.md explains it.",
+  "standards": [
+    {
+      "id": "walkthrough",
+      "since": "2027-01-01",
+      "name": "A walkthrough in the new style",
+      "what": "One step on each screen, with Back, the step number and Next fixed at the bottom, and a short title on one line with read aloud, Feedback and an X. Only the step scrolls. One where people tap or swipe to learn stays that way.",
+      "check": "hand"
+    },
+    {
+      "id": "messages",
+      "since": "2026-12-31",
+      "name": "Short messages don’t cover the buttons",
+      "what": "Messages at the bottom sit above the app’s own buttons, close with a tap or Escape, and have read aloud.",
+      "check": "hand"
+    },
+    {
+      "id": "setup",
+      "since": "2026-12-31",
+      "name": "Rules and security are on in GitHub",
+      "what": "Main is protected and waits for All checks. Secret scanning, push protection, Dependabot and CodeQL are on. npm run check:setup looks.",
+      "check": "hand"
+    },
+    {
+      "id": "back",
+      "since": "2026-12-30",
+      "name": "The phone’s Back button",
+      "what": "It closes what’s open, asks before something typed is lost, goes back a screen, pauses a game, and needs a second press to leave.",
+      "check": "code"
+    },
+    {
+      "id": "system",
+      "since": "2026-12-30",
+      "name": "System, Light and Dark",
+      "what": "The light and dark setting has these three choices, with these names.",
+      "check": "code"
+    },
+    {
+      "id": "feedback-everywhere",
+      "since": "2026-12-30",
+      "name": "Feedback on every screen",
+      "what": "A speech bubble on every screen and form, also during setup and sign-in, and on the pause screen during play. Children don’t need the grown-ups question for it.",
+      "check": "hand"
+    },
+    {
+      "id": "picture",
+      "since": "2026-12-30",
+      "name": "A picture of the screen in Feedback",
+      "what": "People choose to add it. The box starts unticked, and a tap shows all of it first.",
+      "check": "code"
+    },
+    {
+      "id": "picture-private",
+      "since": "2026-12-30",
+      "name": "The picture never shows anything private",
+      "what": "Everything is covered unless it’s marked safe, and a test with made-up private details opens every screen.",
+      "check": "hand"
+    },
+    {
+      "id": "stars",
+      "since": "2026-12-30",
+      "name": "Five stars on one row",
+      "what": "They get smaller and never wrap, also with the largest words on a small phone.",
+      "check": "code"
+    },
+    {
+      "id": "voting",
+      "since": "2026-12-29",
+      "name": "Vote on ideas",
+      "what": "Beside Feedback. In children’s games it is behind the grown-ups question.",
+      "check": "code"
+    },
+    {
+      "id": "kinds",
+      "since": "2026-12-29",
+      "name": "Idea, Problem, Question and Comment",
+      "what": "Feedback asks which one it is, in this order.",
+      "check": "code"
+    },
+    {
+      "id": "working",
+      "since": "2026-12-26",
+      "name": "A message while saving or sending",
+      "what": "Every button that saves, sends or approves shows a message until it’s done, then says how it ended.",
+      "check": "code"
+    },
+    {
+      "id": "update",
+      "since": "2026-12-26",
+      "name": "Update ready, with Update now, What’s new and Later",
+      "what": "Nothing installs without a yes while the app is open. After an update, the app says which version it has.",
+      "check": "code"
+    },
+    {
+      "id": "help",
+      "since": "2026-12-26",
+      "name": "Help",
+      "what": "The version is at the top, and it has a search box.",
+      "check": "code"
+    },
+    {
+      "id": "looks",
+      "since": "2026-12-26",
+      "name": "Themes, always with Fantastic",
+      "what": "Colors that carry a meaning never change.",
+      "check": "code"
+    },
+    {
+      "id": "reading",
+      "since": "2026-12-26",
+      "name": "Four text sizes, high contrast and read aloud",
+      "what": "Read aloud uses the phone’s own voice. Its icon is the letter A with sound waves, never a speaker.",
+      "check": "code"
+    },
+    {
+      "id": "about",
+      "since": "2026-12-26",
+      "name": "About this app",
+      "what": "It thanks Jim Perry, then Claude, then others. It is never called just Credits, and never says where information is stored.",
+      "check": "code"
+    },
+    {
+      "id": "privacy",
+      "since": "2026-12-26",
+      "name": "A privacy note",
+      "what": "It says what stays on the phone and what is sent, and is true of this version.",
+      "check": "code"
+    },
+    {
+      "id": "backup",
+      "since": "2026-12-26",
+      "name": "Backups",
+      "what": "Wherever information is only on the phone.",
+      "check": "code"
+    },
+    {
+      "id": "share",
+      "since": "2026-12-26",
+      "name": "A share button with a QR code, and More of our apps",
+      "what": "Share and More of our apps are in the menu of every public app. Private apps have neither.",
+      "check": "code"
+    },
+    {
+      "id": "fits",
+      "since": "2026-12-26",
+      "name": "Main screens fit without scrolling",
+      "what": "The same names and icons as our other apps, too.",
+      "check": "hand"
+    },
+    {
+      "id": "testers",
+      "since": "2026-12-26",
+      "name": "A tester checklist while the app is in TESTING",
+      "what": "Every version has a list. It goes away when Jim says the app is ready.",
+      "check": "code"
+    }
+  ]
+}

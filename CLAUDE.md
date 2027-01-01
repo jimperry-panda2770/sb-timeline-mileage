@@ -54,6 +54,8 @@ Commit titles start with the version when it changes: `v1.2.0: Add weekly totals
 - Major: people have to do something, or it can't be undone. Minor: something new. Patch: a fix.
 
 ## What the app needs to keep
+`npm run check:standards` says which of our shared standards this app doesn't have yet. It only warns. The answers are in `scripts/standards-here.json`. **Only Jim decides that a standard isn't for this app.**
+
 - The Timeline file is read on the device, never sent, and never kept.
 - **Nothing counts by itself.** People approve each place and each trip, and confirm home. Trips between customers, and trips without a drive, need their own yes. Approving many at once takes only the sure ones.
 - Importing the same dates again adds nothing.

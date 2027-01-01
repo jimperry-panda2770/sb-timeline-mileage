@@ -1,4 +1,4 @@
-/* kit.css: looks for kit.js, working.js and beta.js. Part of the shared kit 2.2.3. NEVER edit it inside an app.
+/* kit.css: looks for kit.js, working.js and beta.js. Part of the shared kit 2.3.1. NEVER edit it inside an app.
    An app gives its own colors in its own styles, on :root. Each has a fallback, the color names in the template's styles.css:
      --kit-bg     behind the sheet      --card      --kit-main    main buttons               --acc
      --kit-ink    words                 --ink       --kit-on      words on main buttons      --accI
@@ -146,13 +146,41 @@ html[data-voice=no] :is([data-do=read], [data-k=read], .needs-voice) { display: 
 :is(#ksheet, #kfeed) .pair .btn { position: relative; flex: 1 1 8.5em; width: auto; display: flex; justify-content: center; align-items: center; gap: .4rem; }
 :is(#ksheet, #kfeed) .pair [aria-pressed=true] { background: var(--go); border-color: var(--go); color: var(--on); }
 
+/* Walkthroughs and guides. The sheet keeps one height and only the step scrolls, so the buttons under it stay where they are. */
+#ksheet[data-walk] { height: min(92dvh, 27rem); } #ksheet[data-walk=long] { height: min(92dvh, 46rem); }
+#ksheet[data-walk] .bar { gap: 0; padding-left: 1rem; padding-right: 4px; } /* the title and the buttons share one line: kit.js makes a long title smaller */
+#ksheet[data-walk] .bar h2 { flex: 1 1 0; font-size: 1.15em; }
+#ksheet[data-walk] .bar .round { width: 44px; height: 44px; }
+#ksheet[data-walk] .bar .ico { width: min(1.6rem, 28px); height: min(1.6rem, 28px); }
+#ksheet[data-walk] .bar .round + .round { margin-left: 0; }
+#ksheet[data-walk] .body { flex: 1; min-height: 0; align-content: start; grid-auto-rows: max-content; }
+#ksheet[data-walk] .foot { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .6fr) minmax(0, 1fr); align-items: center; gap: .5rem; border-top: 1px solid var(--r); }
+#ksheet[data-walk] .foot .btn:only-child { grid-column: 1 / -1; }
+#ksheet[data-walk] .foot p { text-align: center; overflow-wrap: normal; }
+#ksheet[data-walk] .btn:disabled { opacity: .45; cursor: default; }
+#ksheet .step { display: grid; gap: .6rem; }
+#ksheet .step h3 { font-size: 1.2em; line-height: 1.25; }
+#ksheet .step h3:focus { outline: none; }
+#ksheet .step :is(img, svg:not(.ico)) { display: block; max-width: 100%; height: auto; margin: 0 auto; }
+#ksheet .step + :is(.step, .part) { margin-top: .6rem; }
+#ksheet .part { border: 3px solid var(--go); border-radius: 14px; }
+#ksheet .part summary { justify-content: center; padding: .4rem .7rem; font-size: 1.15em; text-align: center; }
+#ksheet .part summary::before { content: none; }
+#ksheet .part summary::after { content: ""; flex: none; width: .5rem; height: .5rem; border: solid; border-width: 0 3px 3px 0; transform: translateY(-2px) rotate(45deg); }
+#ksheet .part[open] > summary::after { transform: translateY(2px) rotate(-135deg); }
+#ksheet .part .btn { width: calc(100% - .8rem); margin: 0 .4rem .4rem; }
+html:is([data-text=xl], [data-text=xxl]) #ksheet[data-walk] .bar { min-height: 0; padding-top: .4rem; padding-left: 16px; }
+html:is([data-text=xl], [data-text=xxl]) #ksheet :is(.step h3, .part summary) { font-size: 1em; }
+html[data-text=xxl] #ksheet[data-walk] .foot { gap: .3rem; padding-inline: .6rem; font-size: .8em; }
+html[data-text=xxl] #ksheet[data-walk] .foot .btn { padding-inline: .2rem; }
+
 /* The update message, and the short message at the bottom */
 #update { position: var(--kit-update, sticky); inset: 0 0 auto; z-index: 5; }
 #update p { margin: 0; }
 #update .up { display: grid; gap: .5rem; padding: calc(.7rem + env(safe-area-inset-top)) 1rem .7rem; background: var(--p); color: var(--i); border-bottom: 4px solid var(--go); box-shadow: 0 4px 14px #0004; }
 #update .up > div { display: flex; flex-wrap: wrap; gap: .5rem; }
 #update .btn { flex: 1 1 auto; width: auto; }
-#ktoast { position: fixed; z-index: 6; display: flex; align-items: center; gap: .3rem; cursor: pointer; left: 50%; bottom: calc(1.2rem + env(safe-area-inset-bottom)); translate: -50% 0; width: max-content; max-width: calc(100% - 2rem); padding: .7rem 1.1rem; border: 2px solid var(--p); border-radius: 12px; background: var(--i); color: var(--p); font-weight: 600; opacity: 0; visibility: hidden; transition: opacity .2s; }
+#ktoast { position: fixed; z-index: 6; display: flex; align-items: center; gap: .3rem; cursor: pointer; left: 50%; bottom: max(1.2rem + env(safe-area-inset-bottom), var(--above, 0px) + .8rem); translate: -50% 0; width: max-content; max-width: calc(100% - 2rem); padding: .7rem 1.1rem; border: 2px solid var(--p); border-radius: 12px; background: var(--i); color: var(--p); font-weight: 600; opacity: 0; visibility: hidden; transition: opacity .2s; }
 #ktoast.on { opacity: 1; visibility: visible; }
 #ktoast p { margin: 0; }
 #ktoast button { flex: none; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; margin: -.4rem -.7rem -.4rem 0; padding: 0; border: 0; border-radius: 50%; background: none; color: inherit; font: inherit; cursor: pointer; }
