@@ -7,6 +7,18 @@ Use these headings when they apply: Added, Changed, Fixed, Removed, Security, **
 
 Versions up to 18.3.0 were copied from `version.js` when this file was started.
 
+## [18.5.0] - 2027-01-01
+
+### Added
+- The search on Trips understands a month: its name or at least its first three letters, with or without a year. Presence Billing has the same rule. A line under the search says which month was understood.
+- A search with no match says so, and points to All.
+
+### Changed
+- `vTrips()` and the buttons for many trips at once now use the same `shown()`, so they can't differ.
+
+### Saved data
+- No change. What is searched for isn't kept.
+
 ## [18.4.0] - 2027-01-01
 
 ### Added
