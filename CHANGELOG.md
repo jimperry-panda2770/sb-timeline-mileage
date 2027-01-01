@@ -15,7 +15,7 @@ Versions up to 18.3.0 were copied from `version.js` when this file was started.
 ### Changed
 - Shared kit **2.3.1**. The walkthrough uses `Kit.walk()`. Setup keeps its own window, because people type in it.
 - The kit keeps its short messages above the buttons at the bottom, so the app's own style for that is gone.
-- The scripts in `index.html` have quotes around their names, as in our other apps, so the standards check can see them.
+- The app's style for the step count in setup is only for setup, so it doesn't color the words of the walkthrough.
 
 ### Saved data
 - No change. Who has seen the walkthrough is kept under the same name.

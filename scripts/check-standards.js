@@ -34,13 +34,17 @@ const LOOKS = {
   testers: a => !a.app.testing || a.loads('beta.js')
 };
 
+// The scripts a page really loads, written with quotation marks, single ones or none. One inside a comment doesn't count.
+const TAG = /<!--[\s\S]*?-->|<script\b[^>]*?\ssrc\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/gi;
+const scriptsIn = html => new Set([...html.matchAll(TAG)].map(m => (m[1] ?? m[2] ?? m[3] ?? '').replace(/^\.\//, '').replace(/[?#].*$/, '')));
+
 // The code people download, without other people's files, the service worker and the testers' list. "own" also leaves out the shared kit,
 // which has the words for everything, also for what this app doesn't use.
 const KIT = /^(kit|working|saves|beta|back|vote|snapshot)\.(js|css)$/;
 function gather(root) {
   const files = fs.readdirSync(root).filter(f => /\.(html|js|css)$/.test(f) && !/^(sw|checks|qrcode|scanner|eslint\.config|playwright\.config)\.js$/.test(f)), text = end => files.filter(f => f.endsWith(end)).map(f => read(root, f)).join('\n');
-  const html = exists(root, 'index.html') ? read(root, 'index.html') : ''; let app = {}; try { app = readApp(root) || {}; } catch { /* check:pwa says so */ }
-  return { app, js: text('.js'), all: files.map(f => read(root, f)).join('\n'), own: files.filter(f => !KIT.test(f)).map(f => read(root, f)).join('\n'), loads: name => exists(root, name) && html.includes(`src="${name}"`) };
+  const html = exists(root, 'index.html') ? read(root, 'index.html') : ''; const scripts = scriptsIn(html); let app = {}; try { app = readApp(root) || {}; } catch { /* check:pwa says so */ }
+  return { app, js: text('.js'), all: files.map(f => read(root, f)).join('\n'), own: files.filter(f => !KIT.test(f)).map(f => read(root, f)).join('\n'), loads: name => exists(root, name) && scripts.has(name) };
 }
 const parse = text => { try { return JSON.parse(text); } catch { return null; } };
 const listOf = data => (Array.isArray(data?.standards) ? data.standards : []).filter(s => s && /^[a-z-]+$/.test(s.id) && typeof s.name === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s.since));
