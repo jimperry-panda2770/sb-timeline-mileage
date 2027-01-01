@@ -3,11 +3,10 @@
    npm run check:kit              compares the files with the list in scripts/kit-versions.json
    npm run check:kit -- --online  also asks the template on GitHub whether that list is real. The workflow does this.
    npm run check:kit -- ../app    checks another folder, with this copy's list
-   olderKit in scripts/app-facts.js: the app hasn't moved to the shared kit yet
    npm run kit:seal               only in PWA-Template: records a new kit version after raising VERSION in kit.js */
 const fs = require('node:fs'), path = require('node:path'), crypto = require('node:crypto');
 const { execFileSync } = require('node:child_process');
-const { exists, read, repoName, report } = require('./project.js'), FACTS = require('./app-facts.js');
+const { exists, read, repoName, report } = require('./project.js');
 
 const TEMPLATE = 'PWA-Template', LIST = 'scripts/kit-versions.json';
 const SOURCE = `https://raw.githubusercontent.com/jimperry-panda2770/${TEMPLATE}/main/${LIST}`;
@@ -23,7 +22,7 @@ const same = (a, b) => JSON.stringify(Object.entries(a || {}).sort()) === JSON.s
 
 /* list: the kit versions this copy knows. official: the template's own list from GitHub, when it was asked.
    before: the list on main, so that a released version can never be changed. */
-function checkKit(root, { list, official, before, olderKit = FACTS.olderKit } = {}) {
+function checkKit(root, { list, official, before } = {}) {
   const passed = [], problems = [];
   const check = (good, text, why) => { if (good) passed.push(text); else problems.push(why ? `${text}: ${why}` : text); return !!good; };
   for (const [script, looks] of PAIRS) if (exists(root, script) !== exists(root, looks)) problems.push(`${script} and ${looks} go together. One is missing`);
@@ -31,9 +30,6 @@ function checkKit(root, { list, official, before, olderKit = FACTS.olderKit } = 
   const known = name => Object.values(list || {}).some(files => files[name] === fingerprint(root, name)), alone = name => check(known(name), `${name} is the shared one`, 'it was changed here. Copy it again from PWA-Template');
   if (!exists(root, 'kit.js')) { passed.push('This app doesn’t use the shared kit'); for (const name of PAIRS.flat()) if (exists(root, name)) alone(name); return { passed, problems }; }
   const version = versionOf(root);
-  // An app that hasn't moved yet keeps its own kit.js and kit.css. Its other shared files still have to match.
-  if (olderKit && !version) { passed.push('This app still has its older kit. It hasn’t moved to the shared one yet'); for (const name of FILES) if (exists(root, name) && !name.startsWith('kit.')) alone(name); return { passed, problems }; }
-  check(!olderKit, 'scripts/app-facts.js says which kit this app has', 'it moved to the shared kit, so take out olderKit');
   if (!check(version, 'kit.js says which version it is', 'it looks like an older kit from before the shared one')) return { passed, problems };
   if (!check(list?.[version], `Kit ${version} is a version the template made`, 'raise VERSION only in PWA-Template')) return { passed, problems };
   for (const name of FILES) {

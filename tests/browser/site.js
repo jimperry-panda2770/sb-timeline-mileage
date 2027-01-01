@@ -58,7 +58,7 @@ const test = base.test.extend({
 
 const everything = page => page.evaluate(() => ({ ...localStorage }));
 // The app has two kinds of windows on top: the shared one, and its own for setup and the walkthrough.
-const sheet = page => page.locator('dialog#ksheet'), wizard = page => page.locator('dialog#sheet'), toast = page => page.locator('#toast'), busy = page => page.locator('dialog.working'), title = page => page.locator('#main h1');
+const sheet = page => page.locator('dialog#ksheet'), feed = page => page.locator('dialog#kfeed'), wizard = page => page.locator('dialog#sheet'), toast = page => page.locator('#toast'), busy = page => page.locator('dialog.working'), title = page => page.locator('#main h1');
 // The final message covers the screen for a moment. This closes it, the way waiting would.
 const settle = async page => { await page.waitForTimeout(60); await expect(busy(page).and(page.locator('[data-look=on][open]'))).toHaveCount(0, { timeout: 20_000 }); await expect(page.locator('#busy')).toBeHidden({ timeout: 20_000 }); await page.evaluate(() => { if (!Working.on) Working.off(); }); await page.waitForTimeout(30); };
 // The app asks with the browser's own questions. This answers them, and gives back what was asked. Without an answer, it says yes.
@@ -73,4 +73,4 @@ const leg = (page, text) => page.locator('#main article', { has: page.locator('h
 // Answers from outside services, made up here. Nothing in a test reaches the real ones.
 const answer = async (page, address, reply) => { const got = []; await page.context().route(`${address}**`, route => { got.push({ url: route.request().url(), body: route.request().postData() }); const r = reply(got.length); return r === 'offline' ? route.abort() : route.fulfill({ json: r, headers: { 'Access-Control-Allow-Origin': '*' } }); }); return got; };
 
-module.exports = { test, expect, APP, FOLDER, DB, STORES, fill, stored, everything, sheet, wizard, toast, busy, title, settle, answers, go, setting, tap, card, leg, answer };
+module.exports = { test, expect, APP, FOLDER, DB, STORES, fill, stored, everything, sheet, feed, wizard, toast, busy, title, settle, answers, go, setting, tap, card, leg, answer };

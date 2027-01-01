@@ -7,6 +7,21 @@ Use these headings when they apply: Added, Changed, Fixed, Removed, Security, **
 
 Versions up to 18.3.0 were copied from `version.js` when this file was started.
 
+## [18.4.0] - 2027-01-01
+
+### Added
+- The phone's Back button, with `back.js`. A form opened inside a page counts as one more step, and asks before something typed is lost.
+- Feedback in the walkthrough and setup too. It names the screen and the look, and can include a covered picture.
+- `tests/browser/standards.spec.js`, and Help topics about feedback and the Back button.
+
+### Changed
+- The app uses the shared kit, version 2.2.3, in place of its own older one. Its theme tiles are in `index.html` now.
+- Light or dark has the choices System, Light and Dark.
+- The styles for the app's own window apply only to `#sheet`, so they don't reach into the kit's.
+
+### Saved data
+- No change.
+
 ## [18.3.1] - 2026-12-31
 
 ### Fixed

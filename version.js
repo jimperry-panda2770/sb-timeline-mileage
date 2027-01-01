@@ -3,13 +3,22 @@
 self.APP = {
   id: 'timeline-mileage',
   name: 'Timeline Mileage',
-  version: '18.3.1',
+  version: '18.4.0',
   url: 'https://jimperry-panda2770.github.io/sb-timeline-mileage/',
   // The address that receives feedback. It adds feedback and votes, and gives back only the ideas chosen for the voting list.
   inbox: 'https://script.google.com/macros/s/AKfycbxWFeZYZ_jLXmRfDBljal0DpfrA0Yle0DkfC4VlBH9cVe7kCep90bylw1IdiAhgvQhCvg/exec',
   // The page that lists all the apps. The menu and About this app link to it.
   more: 'https://jimperry-panda2770.github.io/app-list/',
+  qr: 'qr.svg',
   notes: [
+    { version: '18.4.0', date: 'January 1, 2027', main: 'Your phone’s Back button works, and Feedback is on every screen.', items: [
+      'Your phone’s Back button closes what’s open or goes back a screen. On Home, press it twice to leave the app.',
+      'If you typed something that isn’t saved yet, Back asks before it’s lost.',
+      'Feedback is on every screen and window, also in the walkthrough and setup. You can send another without starting over.',
+      'Feedback can include a picture of the screen. It goes only if you tick its box, and tapping it shows all of it first. Places, customers, dates, miles and money are covered.',
+      'Feedback can say which screen and look you were using. You see it first, and can untick it.',
+      'Light or dark now has the choices System, Light and Dark. System matches your phone, as before.'
+    ] },
     { version: '18.3.1', date: 'December 31, 2026', main: 'Reports work on a phone with the preview open.', items: [
       'On a phone, Preview the rows and the other tables scroll by themselves now. The page stays in place, and the menu at the bottom keeps working.',
       'If the app can’t open your data, the Reload button works.',
