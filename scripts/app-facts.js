@@ -17,7 +17,5 @@ module.exports = {
   // The printed report is written into a new, empty window, with document.write. The same security policy holds there, and every word goes through x_().
   writesPrint: ['app.js'],
   // Every note has a main line, from the first version on.
-  noMainUpTo: '0.0.0',
-  // kit.js and kit.css are the older kit. Take this line out when the app moves to the shared kit. The check fails until then if kit.js is the new one.
-  olderKit: true
+  noMainUpTo: '0.0.0'
 };

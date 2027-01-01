@@ -13,7 +13,8 @@ Mileage amounts are **estimates** for preparing a report. Your employer decides 
 | `parser.js` | Reads the Timeline file (also runs as the import worker) |
 | `legs.js` | Travel-leg model and import merging |
 | `validate.js` | Validation, backup checks, data upgrades |
-| `kit.js`, `kit.css` | Parts shared with the other apps: help, feedback, updates, sharing, read aloud |
+| `kit.js`, `kit.css` | The shared kit, the same in every app: help, feedback, updates, sharing, read aloud. Never edited here |
+| `back.js`, `snapshot.js` and `back.css` | Also the shared kit: the phone's Back button, and the covered picture for feedback |
 | `vote.js`, `vote.css` | Vote on ideas. The list comes from the App Feedback script. The same in every app that has it |
 | `version.js` | Version number, what's-new notes and web addresses |
 | `sw.js` | Offline support and updates |
@@ -62,10 +63,10 @@ Google re-segments Timeline on each export, so overlapping files describe the sa
 ## Your data
 Everything is stored in this browser on this device. Clearing browser data or losing the device erases it, so download backups (an encrypted option is available). Browser storage is not encrypted and the app has no password lock, so protect the device with a screen lock.
 
-Feedback, if someone sends it, includes stars, a comment and the app's version, never a name, email or trip.
+Feedback, if someone sends it, includes stars, a comment and the app's version, never a name, email or trip. It can also say which screen and look were in use, and include a picture of the screen with places, dates, miles and money covered. Both can be left out.
 
 ## Credits
 Made by Jim Perry and Claude, an AI made by Anthropic. With thanks to Google Maps Timeline for travel history, and the IRS for its published mileage rates. This app isn't connected with Google or the IRS.
 
 ## Status
-Version 18.3.1. See `version.js` for what changed. Tested in desktop Chrome with made-up data; not yet tested with a phone screen reader.
+Version 18.4.0. See `version.js` for what changed. Tested in desktop Chrome with made-up data; not yet tested with a phone screen reader.

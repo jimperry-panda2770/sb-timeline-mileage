@@ -867,6 +867,17 @@ function vCharts() {
  <div class=card><h2>Where the money stands</h2><small>Estimates, from approved legs and your reports.</small>${hbars(pipe, fu)}</div>`;
 }
 
+/* ---------- the picture for feedback ----------
+   The app's own words that never change. Only these show in the picture, and only these name a window in feedback. Everything else is covered,
+   so a new heading or button is covered until it's added here. Never add a place, a customer, a date, miles, money or anything a person typed. */
+const FIXED = new Set(['Home', 'Places', 'Trips', 'Reports', 'Charts', 'Settings', 'Instructions', 'Trip review', 'Create report', 'More', 'Help', 'Approve', 'Exclude', 'Reopen', 'Delete', 'Different place?', 'Verify on Google Maps', 'See it on Google Maps', 'Open in Google Maps', 'Use newer data', 'Keep existing', 'Use Timeline value and review again', 'Keep my approved value', 'Dismiss', 'Estimate: use outbound miles', 'Vehicle', 'Verified miles', 'Reported miles (adjust)', 'Detour reason', 'Business purpose', 'List', 'Calendar', '+ Add missing drive', '+ Add missing drive on this day', 'Show more', 'Exclude shown', 'Confirm shown', 'Approve eligible shown', 'Today', '‹ Prev', 'Next ›', 'Add a drive that Timeline missed', 'Date', 'Destination', 'Direction', 'Miles driven', 'Left at (optional)', 'Arrived (optional)', 'Starting destination (between-destination drives only)', 'Why is this missing from Timeline? (required)', '+ New destination (enter a name and location)', '+ New destination', 'Add drive', 'Cancel', 'No destinations yet.', '+ Add destination', 'Add a destination', 'Add destination', 'Name', 'Address (optional)', 'Default business purpose', 'Default business purpose (optional)', 'Notes or customer reference', 'Latitude', 'Longitude', 'Merge into another destination', 'Split visits…', 'Set aside (remove approval)', 'Set aside (not approved)', 'Approve destination', 'Address, miles and more', 'Return to review list', 'Show more places', 'Search your places', 'Search your reports', 'Search destination or date', 'Create new destination', 'Name for the new destination', 'Period preset', 'From', 'To', 'Template', 'Format', 'Save as template', 'Preview the rows', 'Finalize report and download', 'Excel', 'PDF', 'CSV', 'Draft email', 'Back to Home', 'Miles per month', 'Estimated reimbursement per month', 'Miles by destination', 'Miles by vehicle', 'Where the money stands', 'Show as a table', 'Range for the lists below', 'Reminders', 'Remind me in 7 days', 'Back up now', 'Review trips', 'See the steps', 'Open reports', 'Set up the app', 'Finish setting up', 'Start setup', 'Continue setup', 'Hide this', 'Set your home location', 'Confirm your home location', 'Save home', 'Confirm home', 'Use a different location', 'Use my current location', 'Use my current location or another way', 'Paste coordinates from Google Maps', 'Or look up an address in Google Maps', 'Open address in Google Maps', 'Import Timeline', 'Choose Timeline.json', 'Business miles by month', 'View charts', 'Tighter place matching is recommended', 'Use recommended (100 m)', 'Keep my settings', 'Back to Settings', 'Colors and text', 'Home location', 'Vehicles', 'Mileage rates', 'Reimbursement policy', 'Matching and decimals', 'Email draft', 'Backup and restore', 'History and recalculate', 'Reset', 'Home name', 'Save and recalculate legs', 'Vehicle name', 'New vehicle name', 'Make default', 'Remove', 'Add vehicle', 'Starts on', 'Cents per mile', 'Rate type', 'Source or note', 'Add rate', 'Rate schedule used', 'Reimbursement mileage basis', 'What to confirm', 'Remind me to create a report', 'Remind me to import a new Timeline', 'Remind me to back up', 'Phone calendar reminder', 'Repeat', 'Day of month', 'Time', 'Download calendar reminder (.ics)', 'Recipient', 'Your CC', 'Back up now (share or save to Drive or Files)', 'Download complete backup', 'Download encrypted backup', 'Restore backup', 'Export audit history', 'Recalculate legs', 'Clear imported trips only', 'Erase everything and start fresh', 'Quick walkthrough', 'Run setup again', 'Reload', 'Import your Timeline', 'Set your home', 'Name your work places', 'Name your vehicle', 'Choose your mileage rate', 'Any rule for which trips count?', 'Good start', 'You are ready', 'How do I get this file? (Android)', 'Which rate do you get paid?', 'Approve for work', 'Starting on', 'Back', 'Next', 'Skip', 'Done', 'Close', 'Finish later', 'Save and continue', 'Check my trips', 'Month', 'Out', 'Return', 'Estimate', 'Outbound', 'Between', 'Total']);
+const wordsOf = e => e.textContent.replace(/\s+/g, ' ').trim();
+// Compares whole texts. A field shows its label, but never what is in it. A choice that can be ticked stays covered, because a tick can be private.
+function markFixed(root) {
+  for (const e of root.querySelectorAll('button,a,h1,h2,h3,legend,summary,th,.ln>span,label.btn')) if (FIXED.has(wordsOf(e))) e.setAttribute('data-safe', '');
+  for (const e of root.querySelectorAll('label:not(.btn,:has([type=checkbox],[type=radio]))')) if (FIXED.has([...e.childNodes].filter(n => n.nodeType === 3).map(n => n.data).join(' ').replace(/\s+/g, ' ').trim()) && [...e.children].every(c => c.matches('input,select,textarea'))) e.setAttribute('data-safe', '');
+}
+
 /* ---------- accessibility: names for unlabeled fields, state for toggle buttons, focus after navigation ---------- */
 const FLN = { dq: 'Search your places', rq: 'Search your reports', name: 'Name', purpose: 'Default business purpose (optional)', dname: 'Name', daddr: 'Address (optional)', dpurpose: 'Default business purpose', dnote: 'Notes or customer reference', dmerge: 'Merge into another destination', vname: 'Vehicle name', vnew: 'New vehicle name', rf: 'Starts on', rr: 'Cents per mile', rt: 'Rate type', rn: 'Source or note', nm_name: 'Name', nm_addr: 'Address (optional)', nm_purpose: 'Default business purpose (optional)', sp_name: 'Name for the new destination', sp_purpose: 'Default business purpose (optional)', md_purpose: 'Business purpose', md_why: 'Why is this missing from Timeline? (required)', q: 'Search destination or date', from: 'From date', to: 'To date', preset: 'Period preset', tpl: 'Report template', fmt: 'Report format', hname: 'Home name', email: 'Recipient email', cc: 'Your CC email', tpurpose: 'Business purpose', tcomment: 'Comments (tolls, parking, circumstances)', tmi: 'Verified miles', tadj: 'Reported miles', dsname: 'Name', hpaste: 'Pasted coordinates', import: 'Choose Timeline file' };
 function a11y(root) {
@@ -882,6 +893,7 @@ function a11y(root) {
   m.querySelectorAll('.tabs button,[data-act=tview]').forEach(b => b.setAttribute('aria-pressed', b.classList.contains('on') ? 'true' : 'false'));
   // "Approve" alone says little to a screen reader, so add which record it belongs to.
   m.querySelectorAll('[data-name]').forEach(c => c.querySelectorAll('button,a').forEach(b => { b.setAttribute('aria-label', (b.getAttribute('aria-label') || b.textContent.trim()) + ', ' + c.dataset.name); }));
+  markFixed(m);
   document.querySelectorAll('nav button').forEach(b => { if (b.classList.contains('on')) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
 }
 /* The page is redrawn after every change, so remember where the reader was, what was open and what was half typed. */
@@ -975,7 +987,9 @@ const HELP = {
   settings: ['Settings', ['<b>Home</b> is where your mileage is measured from.', '<b>Mileage rates</b> are applied by travel date. Add an Employer rate if yours differs from the IRS rate, then select it under <b>Reimbursement policy</b>.', 'You can have the app ask you to confirm something on each trip, for example that a customer was with you.', '<b>Back up</b> regularly. Your data is only on this device.']]
 };
 const READ = `<button type=button class=rd data-do=read aria-label="Read this aloud">${Kit.icon('aloud')}</button>`;
-const PRIVACY = ['Privacy', ['Your Timeline file is read on this device and never sent. Your trips, places and reports are saved only here. There are no accounts, ads or tracking.', 'Tapping a Google Maps link opens that spot in Google Maps, so Google sees which place you looked up.', 'If you send feedback, it includes your stars, your comment, the app’s version and a random number that stays the same for this app on this phone. It doesn’t include your name or email. Leave out addresses and customer names.', Vote.privacy]];
+const PRIVACY = ['Privacy', ['Your Timeline file is read on this device and never sent. Your trips, places and reports are saved only here. There are no accounts, ads or tracking.', 'Tapping a Google Maps link opens that spot in Google Maps, so Google sees which place you looked up.', 'If you send feedback, it includes your stars, your comment, the app’s version and a random number that stays the same for this app on this phone. It doesn’t include your name or email. Leave out addresses and customer names.', 'It can also say which screen and look you were using. You see those words first, and can untick them.', 'A picture of the screen goes only if you tick its box. Places, customers, dates, miles and money in it are covered, and you can see all of it first.', Vote.privacy]];
+const TALK = ['Feedback', ['The speech bubble is on every screen and window, also in the walkthrough and setup. Tap a star, or tell us an idea, a problem, a question or a comment.', 'You can send another without starting over, and then go back to where you were.']];
+const BACKKEY = ['Your phone’s Back button', ['It closes what’s open. If you typed something that isn’t saved, it asks first.', 'From another screen, it goes to Home. From a screen in Settings, it goes back to Settings.', 'On Home, press it twice to leave the app.']];
 const UPDATES = ['Installing and updates', ['<button class="btn" type="button" data-do="install">Put it on your phone</button>', 'When there’s an update, a message says which version you have, which one is ready and the main change. It installs only when you tap Update now, and your data stays as it is.']];
 /* ---------- themes, text size, the More menu and sharing ---------- */
 const LOOKS = { green: 'Green', ocean: 'Ocean', sunset: 'Sunset', road: 'Road', graphite: 'Graphite', fantastic: 'Fantastic' };
@@ -983,18 +997,18 @@ const cleanLook = o => ({ look: Object.hasOwn(LOOKS, o && o.look) ? o.look : 'gr
 let L = cleanLook(Kit.store.get('look'));
 function paint() { const d = document.documentElement.dataset; Object.assign(d, { look: L.look, mode: L.mode, text: L.text, contrast: L.contrast ? 'high' : '' }); Kit.store.set('look', L); const c = document.querySelector('meta[name=theme-color]'); if (c) c.content = getComputedStyle(document.body).backgroundColor; }
 Object.assign(Kit.ACTIONS, {
-  more: () => Kit.open('More', `<div class="menu">${Kit.row('gear', 'Settings', 'settings', LOOKS[L.look])}${Kit.row('help', 'Help', 'helpk')}${Kit.row('walk', 'Walkthrough', 'tour')}${Kit.row('share', 'Share this app', 'share')}${Kit.row('talk', 'Feedback and rating', 'feedback')}${Vote.mark(Kit.row('talk', 'Vote on ideas', 'vote'))}${Kit.row('phone', 'Put it on your phone', 'install')}${Kit.row('news', 'What’s new', 'news', APP.version)}${Kit.row('apps', 'More of our apps', 'apps')}${Kit.row('info', 'About this app', 'credits')}</div>`),
+  more: () => { Kit.open('More', `<div class="menu">${Kit.row('gear', 'Settings', 'settings', LOOKS[L.look])}${Kit.row('help', 'Help', 'helpk')}${Kit.row('walk', 'Walkthrough', 'tour')}${Kit.row('share', 'Share this app', 'share')}${Kit.row('talk', 'Feedback and rating', 'feedback')}${Vote.mark(Kit.row('talk', 'Vote on ideas', 'vote'))}${Kit.row('phone', 'Put it on your phone', 'install')}${Kit.row('news', 'What’s new', 'news', APP.version)}${Kit.row('apps', 'More of our apps', 'apps')}${Kit.row('info', 'About this app', 'credits')}</div>`); Kit.allSafe(); },
   settings: () => { Kit.close(); go('settings'); }, tour: () => { Kit.close(); A.tour(); }, setup: () => { Kit.close(); A.setup(); }, helpk: () => A.help(), guide: () => { Kit.close(); go('help'); },
-  look: () => { Kit.open('Colors and text', `<form id="lookf">${Kit.looks(LOOKS, L.look)}<h3>Light or dark</h3>${Kit.seg('mode', Kit.MODES, L.mode)}<h3>Text size</h3>${Kit.seg('text', Kit.TEXTS, L.text)}${Kit.tick('contrast', L.contrast, 'High contrast')}<p class="soft small">Reports always stay plain.</p></form>`, 'Done'); const f = $('#lookf'); f.onsubmit = e => e.preventDefault(); f.onchange = e => { const t = e.target; L[t.name] = t.type === 'checkbox' ? t.checked : t.value; paint(); if (UI.view === 'settings') render(); }; }
+  look: () => { Kit.open('Colors and text', `<form id="lookf" data-saved>${Kit.looks(LOOKS, L.look)}<h3>Light or dark</h3>${Kit.seg('mode', Kit.MODES, L.mode)}<h3>Text size</h3>${Kit.seg('text', Kit.TEXTS, L.text)}${Kit.tick('contrast', L.contrast, 'High contrast')}<p class="soft small">Reports always stay plain. Light or dark: System matches your phone.</p></form>`, 'Done'); Kit.allSafe(); const f = $('#lookf'); f.onsubmit = e => e.preventDefault(); f.onchange = e => { const t = e.target; L[t.name] = t.type === 'checkbox' ? t.checked : t.value; paint(); if (UI.view === 'settings') render(); }; }
 });
 APP.careful = 'Please leave out addresses and customer names.';
 APP.invite = 'Try Timeline Mileage. It turns your Google Maps Timeline into a mileage report.';
 APP.thanks = 'With thanks to Google Maps Timeline for travel history, and the IRS for its published mileage rates. This app isn’t connected with Google or the IRS. Read aloud icon by Microsoft, from Fluent System Icons.';
-function openSheet(title, html, buttons) {
+function openSheet(title, html, buttons, plain) { // plain: only the app's own words, so a picture for feedback shows them
   const d = $('#sheet');
   if (!d.open) d.from = document.activeElement;
-  Kit.hush(); d.innerHTML = `<div class=dh><h2 id=sheetT tabindex=-1>${title}</h2>${Kit.speech ? READ : ''}</div>${html}<p class=wmsg role=alert></p><div class=wbtn>${buttons}</div>`;
-  a11y(d); d.scrollTop = 0;
+  Kit.hush(); d.innerHTML = `<div class=dh><h2 id=sheetT tabindex=-1>${title}</h2>${Kit.speech ? READ : ''}${Kit.talkBtn()}</div>${html}<p class=wmsg role=alert></p><div class=wbtn>${buttons}</div>`;
+  d.toggleAttribute('data-safe', !!plain); a11y(d); d.scrollTop = 0;
   if (!d.open) d.showModal();
   $('#sheetT').focus();
 }
@@ -1012,7 +1026,7 @@ const TOUR = [
 function tourCard(i) {
   const n = TOUR.length, last = i === n - 1; UI.touring = true;
   openSheet(TOUR[i][0], `<p class=step>Card ${i + 1} of ${n}</p><div class=wbar aria-hidden=true><i style="width:${(i + 1) / n * 100}%"></i></div>${TOUR[i][1]}`,
-    `${i ? `<button data-act=tourgo data-id=${i - 1}>Back</button>` : ''}${last ? '' : '<button data-act=closesheet>Skip</button>'}${last ? (setupLeft().length ? '<button data-act=closesheet>Done</button><button class=pri data-act=setup>Set up the app</button>' : '<button class=pri data-act=closesheet>Done</button>') : `<button class=pri data-act=tourgo data-id=${i + 1}>Next</button>`}`);
+    `${i ? `<button data-act=tourgo data-id=${i - 1}>Back</button>` : ''}${last ? '' : '<button data-act=closesheet>Skip</button>'}${last ? (setupLeft().length ? '<button data-act=closesheet>Done</button><button class=pri data-act=setup>Set up the app</button>' : '<button class=pri data-act=closesheet>Done</button>') : `<button class=pri data-act=tourgo data-id=${i + 1}>Next</button>`}`, true);
 }
 
 /* Setup wizard: every step saves a real setting, and can be skipped, repeated or finished later. */
@@ -1059,9 +1073,9 @@ function setupStep(i) {
     `${i ? `<button data-act=setupgo data-id=${i - 1}>Back</button>` : ''}<button data-act=closesheet>Finish later</button>${s.save ? `<button data-act=setupgo data-id=${i + 1}>Skip</button><button class=pri data-act=setupsave>Save and continue</button>` : `<button ${done ? 'class=pri' : ''} data-act=setupgo data-id=${i + 1}>${done ? 'Next' : 'Skip'}</button>`}`);
 }
 const GUIDE = {
-  help: () => { const k = UI.view === 'trips' && UI.tview === 'cal' ? 'cal' : HELP[UI.view] ? UI.view : 'home', list = [k, ...Object.keys(HELP).filter(x => x !== k)].map((x, i) => [HELP[x][0] + (i ? '' : ' (this screen)'), HELP[x][1]]).concat([Vote.topic('Open <b>More</b>, then <b>Vote on ideas</b>.'), PRIVACY, UPDATES]);
+  help: () => { const k = UI.view === 'trips' && UI.tview === 'cal' ? 'cal' : HELP[UI.view] ? UI.view : 'home', list = [k, ...Object.keys(HELP).filter(x => x !== k)].map((x, i) => [HELP[x][0] + (i ? '' : ' (this screen)'), HELP[x][1]]).concat([TALK, Vote.topic('Open <b>More</b>, then <b>Vote on ideas</b>.'), PRIVACY, BACKKEY, UPDATES]);
     const t = document.createElement('template'); t.innerHTML = vHelp(); const more = [...t.content.querySelectorAll('details')].map(d => { const n = d.querySelector('summary').textContent; d.querySelector('summary').remove(); return [n, [d.innerHTML]]; });
-    Kit.help(list, `<div class="two"><button class="btn main" type="button" data-do="tour">Walkthrough</button><button class="btn" type="button" data-do="setup">${setupLeft().length ? 'Set up the app' : 'Setup again'}</button></div>${Kit.row('news', 'Full instructions', 'guide')}`, more); },
+    Kit.help(list, `<div class="two"><button class="btn main" type="button" data-do="tour">Walkthrough</button><button class="btn" type="button" data-do="setup">${setupLeft().length ? 'Set up the app' : 'Setup again'}</button></div>${Kit.row('news', 'Full instructions', 'guide')}`, more); Kit.allSafe(); },
   tour: () => tourCard(0), tourgo: b => tourCard(+b.dataset.id), closesheet: closeSheet,
   setup: () => { if (UI.touring) { seen.set('tour', '1'); UI.touring = false; } const i = SETUP.findIndex(s => !s.done()); setupStep(setupLeft().length && i >= 0 ? i : 0); },
   setupgo: b => setupStep(+b.dataset.id),
@@ -1106,8 +1120,31 @@ async function render(keepAll) {
   try { h = UI.view === 'home' ? vHome() : UI.view === 'trips' ? vTrips() : UI.view === 'dest' ? vDest() : UI.view === 'reports' ? vReports() : UI.view === 'charts' ? vCharts() : UI.view === 'help' ? vHelp() : await vSettings(); } catch (e) { h = '<p class="msg bad">Display error: ' + esc(e.message) + '</p>'; }
   const m = $('#main'), was = remember(m, keepAll === true);
   m.innerHTML = Kit.speech ? h.replace(/<h1>.*?<\/h1>/, x => `<div class=hd>${x}${READ}</div>`) : h; document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.id === UI.view || (b.dataset.id === 'home' && UI.view === 'charts') || (b.dataset.id === 'more' && ['settings', 'help'].includes(UI.view)))); a11y(); putBack(m, was); scrollTo(0, y);
-  document.title = TITLES[UI.view] + ' - Timeline Mileage';
+  document.title = TITLES[UI.view] + ' - Timeline Mileage'; Back.need(depth());
 }
+
+/* ---------- the phone's Back button ----------
+   Home is the first screen. Settings has screens of its own, and a form opened inside a page counts as one more step. */
+const pageForm = () => UI.view === 'trips' && (UI.newDest && UI.newDest.fromDrive ? 'newDest' : UI.adding ? 'adding' : '') || UI.view === 'dest' && (UI.newDest ? 'newDest' : UI.split ? 'split' : '') || '';
+const depth = () => (!ST.meta || UI.view === 'home' ? 1 : UI.view === 'settings' && UI.set ? 3 : 2) + (pageForm() ? 1 : 0);
+// Typed, but not saved. Fields with data-f save by themselves when someone leaves them, and a search is nothing to lose.
+const unsaved = () => [...$('#main').querySelectorAll('input:not([data-f],[type=checkbox],[type=radio],[type=file],[type=search],#icsTime)')].some(e => e.value !== e.defaultValue)
+  || UI.view === 'trips' && !!UI.adding && ['mi', 'purpose', 'why', 't0', 't1'].some(k => UI.adding[k]) || !!UI.newDest && ['name', 'address', 'purpose'].some(k => UI.newDest[k]) || UI.view === 'dest' && !!UI.split && UI.split.sel.length > 0;
+function goBack() {
+  if (!$('#busy').hidden) return true; // an import has its own Cancel button
+  if (document.activeElement && $('#main').contains(document.activeElement)) document.activeElement.blur(); // a field that saves by itself does it now
+  const form = pageForm(), set = UI.view === 'settings' && UI.set;
+  const leave = () => { if (form) { UI[form] = null; render(); } else if (set) A.set({ dataset: { id: '' } }); else go('home'); };
+  if (!form && (!ST.meta || UI.view === 'home')) return false;
+  if (unsaved()) Back.ask(leave); else leave();
+  return true;
+}
+// A few words about the app for feedback, shown on the form first. Never a place, a trip or money.
+APP.context = () => {
+  const name = { ...TITLES, settings: 'Settings' + (UI.set && SETS[UI.set] ? ', ' + SETS[UI.set][0] : '') }[UI.view], own = $('#sheet').open, top = $('#ksheet').open ? $('#sheet-title') : own ? $('#sheetT') : null;
+  const over = own && UI.touring ? 'Walkthrough' : top ? FIXED.has(wordsOf(top)) ? wordsOf(top) : 'Details' : { adding: 'Adding a drive', newDest: 'Adding a destination', split: 'Splitting a place' }[pageForm()] || (UI.view === 'trips' && UI.tview === 'cal' ? 'Calendar' : '');
+  return `Screen: ${ST.meta ? name : 'The app could not open the data'}${over ? ', ' + over : ''}. Theme: ${LOOKS[L.look]}, ${Kit.MODES[L.mode]}. Text: ${Kit.TEXTS[L.text]}.${L.contrast ? ' High contrast.' : ''}`;
+};
 const go = async (v, f) => { if ($('#sheet').open) { $('#sheet').from = null; $('#sheet').close(); } Kit.hush(); UI.view = v; UI.set = ''; if (f) UI.filter = f; UI.lim = 40; await render(); scrollTo(0, 0); const h = $('#main h1'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } };
 // Every button and field goes through here. If saving takes a moment, a message covers the screen until it's finished. Nothing is saved without saying so.
 const SLOW = { rmake: 'Making the report…', rx: 'Making the file…', backup: 'Making the backup…', backupe: 'Making the backup…', bknow: 'Making the backup…', restore: 'Bringing back the backup…', recalc: 'Recalculating…', aexp: 'Making the file…' };
@@ -1273,7 +1310,7 @@ if (typeof document !== 'undefined' && document.getElementById) {
   (async () => {
     try {
       $('#busyX').onclick = () => UI.cancel && UI.cancel();
-      paint(); await load(); render();
+      paint(); Back.start({ back: goBack, depth }); await load(); render();
       const nav = $('nav'), fit = () => document.documentElement.style.setProperty('--nav', nav.offsetHeight + 'px'); new ResizeObserver(fit).observe(nav); fit();
       if (!seen.get('tour')) A.tour();
 Kit.startUpdates(seen.get('tour') ? '17.0.0' : null);

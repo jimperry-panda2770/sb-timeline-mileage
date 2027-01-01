@@ -1,0 +1,11 @@
+/* Looks for back.js. The same file is in every app that has it. The colors come from the app: the first name is from kit.css, the others from apps without it. */
+#leave { box-sizing: border-box; width: min(26rem, calc(100vw - 2rem)); max-width: none; margin: auto; padding: 1.1rem; border: 2px solid var(--e, var(--edge, currentColor)); border-radius: 16px; background: var(--p, var(--card, var(--paper, Canvas))); color: var(--i, var(--ink, CanvasText)); text-align: left; }
+#leave::backdrop { background: #000a; }
+#leave h2 { margin: 0 0 .4rem; font-size: 1.25em; line-height: 1.2; }
+#leave h2:focus { outline: none; }
+#leave p { margin: 0 0 .8rem; }
+#leave button { display: block; box-sizing: border-box; width: 100%; min-height: 3rem; margin: .5rem 0 0; padding: .5rem .9rem; border: 2px solid var(--e, var(--edge, currentColor)); border-radius: 12px; background: none; color: inherit; font: inherit; font-weight: 700; box-shadow: none; cursor: pointer; }
+#leave button.main { border-color: var(--go, currentColor); background: var(--go, CanvasText); color: var(--on, var(--on-go, Canvas)); }
+#leave :focus-visible { outline: 3px solid var(--i, var(--ink, currentColor)); outline-offset: 2px; }
+#backnote { position: fixed; z-index: 9; left: 50%; bottom: calc(1.4rem + env(safe-area-inset-bottom)); translate: -50% 0; box-sizing: border-box; width: max-content; max-width: calc(100% - 2rem); padding: .7rem 1.1rem; border: 2px solid var(--p, var(--card, var(--paper, Canvas))); border-radius: 12px; background: var(--i, var(--ink, CanvasText)); color: var(--p, var(--card, var(--paper, Canvas))); font-weight: 600; pointer-events: none; visibility: hidden; }
+#backnote.on { visibility: visible; }

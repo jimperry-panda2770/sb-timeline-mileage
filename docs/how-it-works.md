@@ -62,12 +62,20 @@ Small settings are beside it, in local storage:
 | --- | --- | --- |
 | Google Maps | When someone taps a map link, or looks up an address | That spot, or the address |
 | Their own email app | When they tap Draft email | The dates, total miles and estimate. They attach the report and send it themselves |
-| The App Feedback script (Google) | When someone presses Send | Stars, kind, comment, the version and a random number for the phone. Nothing about trips |
+| The App Feedback script (Google) | When someone presses Send | Stars, kind, comment, the version and a random number for the phone. Which screen and look, unless that is unticked. A covered picture of the screen, only if its box is ticked. Nothing about trips |
 | The App Feedback script (Google) | When someone opens or sends Vote on ideas | To open it, only the app's name. To vote, the thumbs and a random number |
 
 The tests check the last two, and that nothing else is sent. A new address needs Jim's approval, and goes in both `hosts` in `scripts/app-facts.js` and the policy in `index.html`. Help has to say so too.
 
 A backup isn't locked unless someone picks **Download encrypted backup** (AES-GCM, with a key from 250,000 rounds). Help says so.
+
+### The picture for feedback
+
+Everything is covered unless it's marked `data-safe`. `FIXED` in `app.js` lists the headings, buttons and labels that never change, and `markFixed()` marks them after each drawing. Anything that isn't in it is covered, so a new one is safe by default. **Never add a place, a customer, a date, miles or money.** `tests/browser/standards.spec.js` opens every screen with made-up names, and fails if a name or a number is painted. `APP.context` uses the same list to name a window.
+
+## The phone's Back button
+
+`depth()` says how deep a screen is, and `goBack()` goes one step back. Home is the first screen, and a form opened inside Trips or Places counts as one more step. `unsaved()` finds what was typed but isn't saved by itself. The kit closes windows, and asks there too. The app's own window, `#sheet`, is for the walkthrough and setup.
 
 ## Offline use and updates
 
@@ -77,7 +85,7 @@ Any change to a file people download needs a higher version. Otherwise it never 
 
 ## How it differs from the template
 
-- **It still has its older `kit.js` and `kit.css`.** `olderKit` in `scripts/app-facts.js` says so, and `npm run check:kit` allows it. `working.js`, `vote.js` and their styles are already the shared ones, and are compared.
+- It uses the shared kit since version 18.4.0. It still has its own Colors and text screen, so `version.js` has no `looks`, and its own message at the bottom, `#toast`.
 - Its own saving code and upgrades, and no `data.js` or `saves.js`.
 - It has its own window for setup and the walkthrough, besides the kit's.
 - It asks with the browser's own questions (`confirm` and `prompt`).

@@ -41,7 +41,7 @@ Commit titles start with the version when it changes: `v1.2.0: Add weekly totals
 1. Everything in this repository is public, forever, even after it is deleted. Never commit passwords, keys, tokens, names, backup files or anyone's information.
 2. **Never commit a real Timeline file, a real home, a real customer or a real place someone visits,** not even as an example or in a test. Use the empty square of country in `tests/samples.js`: 40, -100.
 3. **Where people drive never leaves the device.** Never add an outside address, sign-in, tracker, map or online storage without Jim's approval. An approved address goes in **both** `hosts` in `scripts/app-facts.js` and the policy in `index.html`. A map link opens Google Maps only when someone taps it.
-4. Feedback never mentions a trip, a place or money.
+4. Feedback never mentions a trip, a place or money. Its picture starts unticked and covers everything that isn't in `FIXED` in `app.js`. Never add a place, a customer, a date, miles or money there, and add new screens to `tests/browser/standards.spec.js`. `APP.context` names only fixed screens.
 5. Show anything from people or files with `textContent`, or pass it through `esc()`. That includes the numbers of records, because a backup can hold any. In Excel and print, use the app's `E()` and `x_()`. Add every new screen that shows such words to `tests/browser/injection.spec.js`.
 6. The CSV puts a `'` before anything that could be a formula, and the only formulas in the Excel file are map links. Keep both.
 7. Scripts come from the app itself. **No inline code: the policy blocks `onclick="…"`, so such a button does nothing.** The policy allows inline styles because the app's looks are in `index.html`. Don't add anything else.
@@ -61,18 +61,17 @@ Commit titles start with the version when it changes: `v1.2.0: Add weekly totals
 - Reports as Excel, PDF and CSV. Submitted and Paid are marked by hand.
 - The walkthrough, setup, and full instructions in Help. Help has the version at the top and a search box.
 - "Update ready: X to Y" with Update now, What's new and Later. Nothing installs without a yes while the app is open.
-- Feedback: 1 to 5 stars, then Idea, Problem, Question or Comment.
+- Feedback on every screen and window, also in the walkthrough and setup: 1 to 5 stars on one row, then Idea, Problem, Question or Comment.
+- The phone's Back button closes what's open, asks before something typed is lost, goes from a screen in Settings to Settings, and from other screens to Home. It needs a second press to leave.
 - **Vote on ideas**, under More.
 - **About this app** credits Jim Perry, then Claude, then outside sources. It never says where information is stored.
-- Six themes, always including Fantastic, light and dark, four text sizes, high contrast and read aloud. Reports always stay plain. The read aloud icon is the letter A with sound waves, never a speaker.
+- Six themes, always including Fantastic, light and dark (called System, Light and Dark), four text sizes, high contrast and read aloud. Reports always stay plain. The read aloud icon is the letter A with sound waves, never a speaker.
 - `Working` covers the screen while something is being saved or sent, then says how it ended.
 - Reminders, a privacy note, backups with or without a password, and two kinds of reset that save a copy first.
 - A share button with a QR code, and **More of our apps**.
 
 ## The shared parts
-**`kit.js` and `kit.css` are this app's own older kit.** The app hasn't moved to PWA-Template's shared kit yet. That move is separate work with its own approval. Until then `olderKit` in `scripts/app-facts.js` says so. Take it out in the pull request that moves the app. Don't copy parts of the new kit in one at a time.
-
-**Never edit `working.js`, `working.css`, `vote.js` or `vote.css` inside the app.** They are the same in every app. `npm run check:kit` fails when a copy was changed.
+**Never edit a kit file inside the app,** not even one line: `kit.js`, `kit.css`, `working.js`, `working.css`, `back.js`, `back.css`, `vote.js`, `vote.css` and `snapshot.js`. Put the difference in `APP` settings in `version.js`, or in the app's own files. If nothing fits, stop and tell Jim: the kit needs a new setting in PWA-Template first. `npm run check:kit` fails when a copy was changed.
 
 ## Pull requests
 Fill in every part of `.github/PULL_REQUEST_TEMPLATE.md`: purpose, changes, files, tests really run, saved information, security, limits, publishing and what to try by hand.
@@ -85,8 +84,7 @@ Fill in every part of `.github/PULL_REQUEST_TEMPLATE.md`: purpose, changes, file
 | `parser.js` | Reads the Timeline file, also as a worker |
 | `legs.js` | Turns outings into trips, and decides what happens when newer data arrives |
 | `validate.js` | Checks settings and backups, and upgrades older ones |
-| `kit.js`, `kit.css` | The older kit: help, feedback, updates, sharing, read aloud |
-| `working.js`, `working.css`, `vote.js`, `vote.css` | Shared with our other apps |
+| `kit.js`, `kit.css`, `working.js`, `working.css`, `back.js`, `back.css`, `snapshot.js`, `vote.js`, `vote.css` | The shared kit, the same in every app. **Never edit it here** |
 | `version.js`, `CHANGELOG.md` | Version and notes |
 | `sw.js` | Offline use and updates. Change it only with great care |
 | `scripts/app-facts.js` | What is different here from the template, and why |

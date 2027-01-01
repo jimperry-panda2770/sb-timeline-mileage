@@ -25,6 +25,7 @@ There is no build, so "production build" means: serve the real files in a folder
 | `app.spec.js` | A new person's first month, trips and miles, approving, rates, reports as CSV, Excel and PDF, importing again, files that are no good, places, vehicles, the calendar, reminders, Help and themes |
 | `data.spec.js` | What the published version saved, upgrades from older databases, damage, backups with and without a password, both resets |
 | `feedback.spec.js` | Feedback, with a pretend answer, and exactly what is sent |
+| `standards.spec.js` | The Back button, System, Light and Dark, feedback on every screen, and that its picture never shows a private detail |
 | `vote.spec.js` | Voting on ideas, with a pretend list |
 | `injection.spec.js` | Harmful code in everything people can type, in requests, forms, private links, backups and answers from outside. Also that the security policy blocks code that gets through |
 | `offline.spec.js` | Offline files, using the app without a signal, whether it can be installed |
